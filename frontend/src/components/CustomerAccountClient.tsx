@@ -13,6 +13,7 @@ import {
   MapPin,
   Package,
   Plus,
+  Printer,
   RefreshCw,
   Save,
   ShieldCheck,
@@ -32,6 +33,7 @@ import {
   updateCustomerProfile,
 } from "@/lib/customerApi";
 import { useCustomerSession } from "@/lib/useCustomerSession";
+import { InvoiceWarrantyModal } from "./InvoiceWarrantyModal";
 import type {
   AutoPartProduct,
   BookingStatus,
@@ -117,6 +119,7 @@ export function CustomerAccountClient({
 
   const [activeTab, setActiveTab] = useState<AccountTab>("orders");
   const [toast, setToast] = useState<string | null>(null);
+  const [invoiceOrder, setInvoiceOrder] = useState<OrderRecord | null>(null);
 
   // Add vehicle form state
   const makeOptions = useMemo(
@@ -512,6 +515,14 @@ export function CustomerAccountClient({
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setInvoiceOrder(order)}
+                        className="chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border border-emerald-600/70 bg-emerald-950/40 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-900/50"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        <span>Phiếu Bảo Hành</span>
+                      </button>
                       <Link
                         href={`/?lookup=${encodeURIComponent(order.orderCode)}#order-lookup`}
                         className="chamfer-sm border border-red-900/60 bg-[#14070b] px-3 py-1.5 font-semibold text-zinc-200 hover:border-red-400"
@@ -860,6 +871,12 @@ export function CustomerAccountClient({
           </form>
         )}
       </main>
+
+      <InvoiceWarrantyModal
+        order={invoiceOrder}
+        products={products}
+        onClose={() => setInvoiceOrder(null)}
+      />
     </div>
   );
 }

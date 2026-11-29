@@ -469,3 +469,30 @@ body {
     animation: none;
   }
 }
+
+/* Printable Invoice & Electronic Warranty Certificate (@media print) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .warranty-print-overlay,
+  .warranty-print-overlay * {
+    visibility: visible !important;
+  }
+
+  .warranty-print-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .warranty-print-overlay .print\:hidden {
+    display: none !important;
+  }
+}

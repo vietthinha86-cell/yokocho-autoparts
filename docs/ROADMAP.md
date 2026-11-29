@@ -59,6 +59,7 @@ Dự án được chia thành **4 Phase** rõ ràng để bạn có thể phát 
 - [x] Tối ưu `next/image` (AVIF/WebP), dynamic `sitemap.xml`, `robots.txt`, JSON-LD `Product`/`AggregateRating` & OpenGraph SEO + ổn định AI Ollama warmup
 - [x] Cổng thành viên (`/dang-nhap` & `/tai-khoan` gồm Lịch Sử Đơn Hàng, Lịch Lắp Đặt, Gara Xe Của Tôi, Hồ Sơ & tự điền checkout/review mà vẫn giữ Guest Checkout song song)
 - [x] **Phase 3.5 — Bán Hàng Thực Chiến:** Mã Giảm Giá / Voucher (`Voucher` PostgreSQL + áp mã 1 chạm trong Giỏ hàng + trừ tiền thực tế trên Server & VietQR + CRUD tại `/admin`) và Đặt Lịch Lắp Đặt Tại Xưởng (`InstallationBooking`, kiểm tra khoang trống thời gian thực tối đa 2 xe/khung giờ, ca 19:00 test đèn đêm, quản lý tại `/tai-khoan` & `/admin`)
+- [x] **Phase 3.6 — Admin Pro & Vận Hành:** Tab Báo Cáo & Biểu Đồ doanh thu/danh mục/top phụ tùng (`GET /api/admin/analytics`), Xuất Excel `.CSV` chuẩn UTF-8 BOM (`GET /api/admin/orders/export.csv`), Upload ảnh phụ tùng trực tiếp từ máy (`POST /api/admin/media/upload`), và Hóa Đơn + Phiếu Bảo Hành Điện Tử in PDF (`InvoiceWarrantyModal`) tại `/admin` & `/tai-khoan`
 
 ---
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   ArrowLeft,
+  BarChart3,
   BellRing,
   Bot,
   Box,
@@ -16,10 +17,13 @@ import {
   Clock3,
   Cpu,
   Database,
+  Download,
   EyeOff,
+  ImagePlus,
   LogOut,
   MessageSquareQuote,
   Plus,
+  Printer,
   RefreshCw,
   Save,
   ShieldCheck,
@@ -40,7 +44,9 @@ import {
   deleteAdminProduct,
   deleteAdminReview,
   deleteAdminVoucher,
+  downloadAdminOrdersCsv,
   fetchAdminAiConfig,
+  fetchAdminAnalytics,
   fetchAdminBookings,
   fetchAdminReviews,
   fetchAdminSession,
@@ -55,9 +61,11 @@ import {
   updateAdminOrderStatus,
   updateAdminProduct,
   updateAdminReviewStatus,
+  uploadAdminProductImage,
 } from "@/lib/adminApi";
 import type {
   AdminAiConfigResponse,
+  AdminAnalyticsResponse,
   AdminBookingsResponse,
   AdminOverviewResponse,
   AdminProfile,
@@ -77,8 +85,11 @@ import type {
   VoucherDiscountType,
   VoucherRecord,
 } from "@/types/autoparts";
+import { AdminAnalyticsPanel } from "./AdminAnalyticsPanel";
+import { InvoiceWarrantyModal } from "./InvoiceWarrantyModal";
 
 type AdminTab =
+  | "analytics"
   | "orders"
   | "bookings"
   | "vouchers"
@@ -122,6 +133,10 @@ export function AdminDashboardClient() {
   const [token, setToken] = useState<string | null>(null);
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
+  const [analytics, setAnalytics] = useState<AdminAnalyticsResponse | null>(null);
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const [invoiceOrder, setInvoiceOrder] = useState<OrderRecord | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [products, setProducts] = useState<AutoPartProduct[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [vouchers, setVouchers] = useState<VoucherRecord[]>([]);
@@ -224,12 +239,13 @@ export function AdminDashboardClient() {
 
   const refreshData = useCallback(
     async (activeToken: string) => {
-      const [res, aiRes, revRes, vchRes, bkRes] = await Promise.all([
+      const [res, aiRes, revRes, vchRes, bkRes, anRes] = await Promise.all([
         fetchAdminSession(activeToken),
         fetchAdminAiConfig(activeToken),
         fetchAdminReviews(activeToken, "all"),
         fetchAdminVouchers(activeToken),
         fetchAdminBookings(activeToken),
+        fetchAdminAnalytics(activeToken),
       ]);
       if (res.unauthorized) {
         clearStoredAdminToken();
@@ -257,6 +273,9 @@ export function AdminDashboardClient() {
         setBookings(bkRes.data.items);
         setBookingCounts(bkRes.data.counts);
       }
+      if (anRes.ok && anRes.item) {
+        setAnalytics(anRes.item);
+      }
       setLoading(false);
     },
     [applyAiConfigState, router],
@@ -275,7 +294,8 @@ export function AdminDashboardClient() {
       fetchAdminReviews(stored, "all"),
       fetchAdminVouchers(stored),
       fetchAdminBookings(stored),
-    ]).then(([res, aiRes, revRes, vchRes, bkRes]) => {
+      fetchAdminAnalytics(stored),
+    ]).then(([res, aiRes, revRes, vchRes, bkRes, anRes]) => {
       if (cancelled) return;
       if (res.unauthorized || !res.ok) {
         clearStoredAdminToken();
@@ -302,6 +322,9 @@ export function AdminDashboardClient() {
       if (bkRes.ok && bkRes.data) {
         setBookings(bkRes.data.items);
         setBookingCounts(bkRes.data.counts);
+      }
+      if (anRes.ok && anRes.item) {
+        setAnalytics(anRes.item);
       }
       setLoading(false);
     });
@@ -558,6 +581,55 @@ export function AdminDashboardClient() {
     showToast("Đã thêm phụ tùng mới lên kệ hàng đêm!");
   }
 
+  async function handleExportCsv() {
+    if (!token) return;
+    setExportingCsv(true);
+    const res = await downloadAdminOrdersCsv(token);
+    setExportingCsv(false);
+    if (!res.ok) {
+      showToast(res.error ?? "Xuất file CSV thất bại.");
+      return;
+    }
+    showToast(`Đã tải xuống báo cáo ${res.filename}!`);
+  }
+
+  async function handleDirectImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !token) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      showToast("Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Ảnh vượt quá giới hạn 5MB.");
+      return;
+    }
+    setUploadingImage(true);
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ""));
+      reader.onerror = () => reject(new Error("Đọc file ảnh thất bại"));
+      reader.readAsDataURL(file);
+    }).catch(() => "");
+    if (!dataUrl) {
+      setUploadingImage(false);
+      showToast("Không đọc được file ảnh từ máy.");
+      return;
+    }
+    const res = await uploadAdminProductImage(token, file.name, dataUrl);
+    setUploadingImage(false);
+    if (!res.ok || !res.item) {
+      showToast(res.error ?? "Tải ảnh lên thất bại.");
+      return;
+    }
+    setNewImage(res.item.publicUrl);
+    setMediaSignResult(
+      `Đã lưu ảnh thật lên server (${Math.round(res.item.sizeBytes / 1024)}KB) → ${res.item.publicUrl}`,
+    );
+    showToast("Upload ảnh sản phẩm trực tiếp thành công!");
+  }
+
   async function handleSignMedia() {
     if (!token || !mediaFileName.trim()) return;
     const isVideo = /\.(mp4|webm|mov)$/i.test(mediaFileName);
@@ -694,6 +766,19 @@ export function AdminDashboardClient() {
         <div className="mt-6 flex flex-wrap gap-2 border-b border-red-900/45 pb-4 text-xs font-bold">
           <button
             type="button"
+            onClick={() => setActiveTab("analytics")}
+            className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
+              activeTab === "analytics"
+                ? "border-emerald-400 bg-gradient-to-r from-[#047857] to-[#10b981] text-white"
+                : "border-emerald-800/60 bg-[#12070b] text-emerald-200 hover:border-emerald-400"
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            <span>Báo Cáo &amp; Biểu Đồ</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("orders")}
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "orders"
@@ -809,9 +894,32 @@ export function AdminDashboardClient() {
           </button>
         </div>
 
+        {/* Tab 0: Admin Pro Analytics & Revenue Charts */}
+        {activeTab === "analytics" && (
+          <AdminAnalyticsPanel
+            analytics={analytics}
+            exportingCsv={exportingCsv}
+            onExportCsv={handleExportCsv}
+          />
+        )}
+
         {/* Tab 1: Orders */}
         {activeTab === "orders" && (
           <div className="mt-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[11px] text-zinc-400">
+                Tổng {orders.length} đơn • Bấm In Bảo Hành để xuất phiếu PDF cho khách hoặc xuất Excel CSV.
+              </p>
+              <button
+                type="button"
+                disabled={exportingCsv}
+                onClick={handleExportCsv}
+                className="chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border border-emerald-600/70 bg-emerald-950/40 px-3 py-1.5 font-mono text-[11px] font-bold text-emerald-200 hover:bg-emerald-900/55 disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{exportingCsv ? "Đang xuất..." : "Xuất Excel (.CSV)"}</span>
+              </button>
+            </div>
             {orders.length === 0 ? (
               <div className="yokocho-panel chamfer-md p-10 text-center text-xs text-zinc-400">
                 Chưa có đơn hàng nào được tạo. Thử đặt 1 đơn từ Storefront rồi làm mới nhé!
@@ -867,6 +975,15 @@ export function AdminDashboardClient() {
                         </p>
                       )}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setInvoiceOrder(order)}
+                      title="In hóa đơn & phiếu bảo hành điện tử"
+                      className="chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border border-emerald-600/70 bg-emerald-950/45 px-3 py-2 font-mono text-xs font-semibold text-emerald-200 hover:bg-emerald-900/60"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      <span>In Bảo Hành</span>
+                    </button>
                     <select
                       value={order.status}
                       onChange={(e) =>
@@ -1367,9 +1484,49 @@ export function AdminDashboardClient() {
             </form>
 
             <div className="yokocho-panel chamfer-md space-y-4 p-6 text-xs lg:col-span-5">
+              {/* Direct Local Image Upload */}
+              <div className="space-y-3 border-b border-red-900/45 pb-4">
+                <div className="flex items-center gap-2 font-bold text-emerald-300">
+                  <ImagePlus className="h-4 w-4 text-emerald-400" />
+                  <span>Upload Ảnh Sản Phẩm Trực Tiếp Từ Máy</span>
+                </div>
+                <p className="text-zinc-400">
+                  Chọn ảnh thật JPG / PNG / WebP (tối đa 5MB). Server tự lưu vào{" "}
+                  <code className="text-amber-300">/uploads/</code> và gắn thẳng URL vào ô Ảnh sản phẩm.
+                </p>
+                <label className="chamfer-sm flex cursor-pointer items-center justify-center gap-2 border border-dashed border-emerald-500/70 bg-emerald-950/25 px-4 py-3 font-bold text-emerald-200 transition hover:bg-emerald-950/50">
+                  <UploadCloud className="h-4 w-4" />
+                  <span>
+                    {uploadingImage ? "Đang tải ảnh lên server..." : "Chọn File Ảnh Từ Máy Tính"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={uploadingImage}
+                    onChange={handleDirectImageUpload}
+                    className="hidden"
+                  />
+                </label>
+                {newImage && (
+                  <div className="flex items-center gap-3 border border-red-900/45 bg-[#080305] p-2">
+                    <Image
+                      src={newImage}
+                      alt="Xem trước ảnh phụ tùng"
+                      width={56}
+                      height={42}
+                      unoptimized={!newImage.startsWith("/")}
+                      className="h-11 w-14 border border-red-800/50 object-cover"
+                    />
+                    <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-zinc-300">
+                      {newImage}
+                    </span>
+                  </div>
+                )}
+              </div>
+
               <div className="flex items-center gap-2 font-bold text-amber-300">
                 <UploadCloud className="h-4 w-4 text-[#ff4d5e]" />
-                <span>Cấp Signed Upload URL (Cloudinary / R2)</span>
+                <span>Hoặc Cấp Signed Upload URL (Cloudinary / R2)</span>
               </div>
               <p className="text-zinc-400">
                 Tạo chữ ký upload ảnh hoặc video test đèn ban đêm (Issue #3) để gắn thẳng URL
@@ -1893,6 +2050,12 @@ export function AdminDashboardClient() {
           </div>
         )}
       </main>
+
+      <InvoiceWarrantyModal
+        order={invoiceOrder}
+        products={products}
+        onClose={() => setInvoiceOrder(null)}
+      />
     </div>
   );
 }

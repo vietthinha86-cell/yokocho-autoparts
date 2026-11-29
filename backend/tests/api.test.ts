@@ -18,6 +18,7 @@ describe("Akari Yokocho AutoParts API", () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "yokocho-api-test-"));
     const app = createApp({
       ordersFilePath: path.join(tempDir, "orders.json"),
+      uploadsDir: path.join(tempDir, "uploads"),
     });
     await new Promise<void>((resolve) => {
       server = app.listen(0, () => {
@@ -842,5 +843,88 @@ describe("Akari Yokocho AutoParts API", () => {
     assert.equal(patchBkRes.status, 200);
     const patchedBk = (await patchBkRes.json()) as { item: { status: string } };
     assert.equal(patchedBk.item.status, "in_bay");
+  });
+
+  it("returns Admin Pro analytics, exports UTF-8 BOM CSV, and uploads/serves product images", async () => {
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: process.env.ADMIN_USERNAME || "admin",
+        password: process.env.ADMIN_PASSWORD || "yokocho2026",
+      }),
+    });
+    const { token } = (await loginRes.json()) as { token: string };
+    const authHeaders = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+
+    // 1. Analytics summary & breakdowns
+    const analyticsRes = await fetch(`${baseUrl}/api/admin/analytics`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(analyticsRes.status, 200);
+    const analyticsData = (await analyticsRes.json()) as {
+      item: {
+        summary: { totalRevenueVnd: number; totalOrders: number; totalUnitsSold: number };
+        revenueByDate: Array<{ date: string; revenueVnd: number }>;
+        topProducts: Array<{ productId: string; revenueVnd: number }>;
+        revenueByCategory: Array<{ category: string; sharePct: number }>;
+        bookingsByBranch: Array<{ branch: string; total: number }>;
+      };
+    };
+    assert.ok(analyticsData.item.summary.totalOrders >= 1);
+    assert.ok(analyticsData.item.summary.totalRevenueVnd > 0);
+    assert.ok(analyticsData.item.revenueByDate.length >= 1);
+    assert.ok(analyticsData.item.topProducts.length >= 1);
+    assert.equal(analyticsData.item.bookingsByBranch.length, 3);
+
+    // 2. CSV export with UTF-8 BOM bytes (EF BB BF)
+    const csvRes = await fetch(`${baseUrl}/api/admin/orders/export.csv`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(csvRes.status, 200);
+    assert.match(csvRes.headers.get("content-type") ?? "", /text\/csv/i);
+    const csvBytes = new Uint8Array(await csvRes.arrayBuffer());
+    assert.equal(csvBytes[0], 0xef);
+    assert.equal(csvBytes[1], 0xbb);
+    assert.equal(csvBytes[2], 0xbf);
+    const csvText = Buffer.from(csvBytes.slice(3)).toString("utf8");
+    assert.ok(csvText.startsWith("MaDon,NgayDat,KhachHang"));
+    assert.ok(csvText.includes("YKC-DEMO-01"));
+
+    // 3. Reject invalid media format
+    const badUpload = await fetch(`${baseUrl}/api/admin/media/upload`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        filename: "evil.svg",
+        dataUrl: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
+      }),
+    });
+    assert.equal(badUpload.status, 400);
+
+    // 4. Upload valid 1x1 PNG & fetch it back via /uploads/
+    const tinyPngBase64 =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+    const uploadRes = await fetch(`${baseUrl}/api/admin/media/upload`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        filename: "bi-led-night-demo.png",
+        dataUrl: `data:image/png;base64,${tinyPngBase64}`,
+      }),
+    });
+    assert.equal(uploadRes.status, 201);
+    const uploaded = (await uploadRes.json()) as {
+      item: { filename: string; relativePath: string; publicUrl: string; sizeBytes: number };
+    };
+    assert.ok(uploaded.item.sizeBytes > 20);
+    assert.match(uploaded.item.relativePath, /^\/uploads\/bi-led-night-demo-.*\.png$/);
+
+    const staticRes = await fetch(`${baseUrl}${uploaded.item.relativePath}`);
+    assert.equal(staticRes.status, 200);
+    assert.match(staticRes.headers.get("content-type") ?? "", /image\/png/i);
   });
 });

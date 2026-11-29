@@ -327,3 +327,53 @@ export interface AdminBookingsResponse {
     cancelled: number;
   };
 }
+
+export interface AdminAnalyticsResponse {
+  summary: {
+    totalRevenueVnd: number;
+    paidRevenueVnd: number;
+    unpaidRevenueVnd: number;
+    avgOrderValueVnd: number;
+    totalDiscountGivenVnd: number;
+    voucherOrdersCount: number;
+    conversionPaidPct: number;
+    totalUnitsSold: number;
+    totalOrders: number;
+    totalCustomers: number;
+    totalBookings: number;
+    activeVouchers: number;
+  };
+  revenueByDate: Array<{
+    date: string;
+    revenueVnd: number;
+    paidVnd: number;
+    ordersCount: number;
+  }>;
+  topProducts: Array<{
+    productId: string;
+    sku: string;
+    nameVi: string;
+    category: PartCategory;
+    unitsSold: number;
+    revenueVnd: number;
+    stockQty: number;
+  }>;
+  revenueByCategory: Array<{
+    category: PartCategory;
+    label: string;
+    revenueVnd: number;
+    unitsSold: number;
+    sharePct: number;
+  }>;
+  bookingsByBranch: Array<{
+    branch: GarageBranchId;
+    label: string;
+    total: number;
+    pending: number;
+    confirmedOrDone: number;
+  }>;
+  orderStatusBreakdown: Array<{
+    status: OrderRecord["status"];
+    count: number;
+  }>;
+}

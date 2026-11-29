@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import {
   adviseGarageAi,
@@ -54,6 +55,7 @@ import type {
 
 export interface AppOptions {
   ordersFilePath?: string;
+  uploadsDir?: string;
   repository?: GarageRepository;
   jwtSecret?: string;
   webhookSecret?: string;
@@ -100,6 +102,32 @@ function generateBookingCode(): string {
   const timePart = Date.now().toString().slice(-4);
   return `BK-${timePart}-${randomPart}`;
 }
+
+function escapeCsvCell(raw: unknown): string {
+  let value = raw === null || raw === undefined ? "" : String(raw);
+  // Mitigate spreadsheet formula injection when opened in Excel
+  if (/^[=+\-@\t\r]/.test(value)) {
+    value = `'${value}`;
+  }
+  if (/[",\r\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+const CATEGORY_LABELS_VI: Record<PartCategory, string> = {
+  "bi-led": "Đèn Bi-LED & Bóng",
+  "bi-fog": "Bi Gầm Phá Sương",
+  "tail-light": "Đèn Hậu Khói",
+  "chassis-brake": "Phanh, Còi & Gầm",
+  "jdm-aero": "Đồ Chơi Đêm JDM",
+};
+
+const BRANCH_LABELS_VI: Record<GarageBranchId, string> = {
+  hcm_q7: "Xưởng Q.7 TP.HCM",
+  hcm_binhthanh: "Xưởng Bình Thạnh",
+  hn_caugiay: "Xưởng Cầu Giấy HN",
+};
 
 function evaluateVoucher(
   voucher: VoucherRecord | null,
@@ -219,11 +247,21 @@ export function createApp(options: AppOptions = {}) {
   const requireAdmin = createRequireAdminAuth(options.jwtSecret);
   const requireCustomer = createRequireCustomerAuth(options.jwtSecret);
   const notifier = new NotificationDispatcher();
+  const uploadsDir =
+    options.uploadsDir ?? path.resolve(process.cwd(), "uploads");
+  fs.mkdirSync(uploadsDir, { recursive: true });
 
   app.use(cors());
   app.use(
+    "/uploads",
+    express.static(uploadsDir, {
+      maxAge: "7d",
+      dotfiles: "deny",
+    }),
+  );
+  app.use(
     express.json({
-      limit: "6mb",
+      limit: "8mb",
       verify: (req, _res, buf) => {
         (req as express.Request & { rawBody?: string }).rawBody = buf.toString("utf8");
       },
@@ -1447,7 +1485,7 @@ export function createApp(options: AppOptions = {}) {
     },
   );
 
-  // --- Signed Media Upload Endpoint (Issue #3) ---
+  // --- Signed Media Upload Endpoint (Issue #3) & Direct Upload (v14) ---
   app.post("/api/admin/media/sign", requireAdmin, (req, res) => {
     const body = req.body as Record<string, unknown>;
     const filename = typeof body.filename === "string" ? body.filename : "";
@@ -1462,6 +1500,301 @@ export function createApp(options: AppOptions = {}) {
 
     const descriptor = createSignedMediaUpload({ filename, contentType, folder });
     res.json({ item: descriptor });
+  });
+
+  app.post("/api/admin/media/upload", requireAdmin, (req, res, next) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const rawFilename =
+        typeof body.filename === "string" ? body.filename.trim() : "product-image";
+      const dataUrl = typeof body.dataUrl === "string" ? body.dataUrl.trim() : "";
+
+      const match = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=\s]+)$/i.exec(
+        dataUrl,
+      );
+      if (!match) {
+        res.status(400).json({
+          error: "Chỉ hỗ trợ tải ảnh định dạng JPG, PNG hoặc WebP hợp lệ.",
+        });
+        return;
+      }
+
+      const rawMime = match[1].toLowerCase();
+      const ext = rawMime === "png" ? "png" : rawMime === "webp" ? "webp" : "jpg";
+      const contentType = `image/${rawMime === "jpg" ? "jpeg" : rawMime}`;
+      const buffer = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
+      const MAX_BYTES = 5 * 1024 * 1024;
+      if (buffer.length === 0 || buffer.length > MAX_BYTES) {
+        res.status(400).json({
+          error: "Kích thước ảnh phải lớn hơn 0 và không vượt quá 5MB.",
+        });
+        return;
+      }
+
+      const cleanBase = rawFilename
+        .replace(/\.[^.]+$/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "part";
+      const safeFilename = `${cleanBase}-${Date.now().toString(36)}-${crypto
+        .randomBytes(3)
+        .toString("hex")}.${ext}`;
+      const targetPath = path.join(uploadsDir, safeFilename);
+      fs.writeFileSync(targetPath, buffer);
+
+      const host = req.get("host") || `localhost:${process.env.PORT ?? 4000}`;
+      const protocol = req.protocol || "http";
+      const relativePath = `/uploads/${safeFilename}`;
+      const publicUrl = `${protocol}://${host}${relativePath}`;
+
+      res.status(201).json({
+        item: {
+          filename: safeFilename,
+          contentType,
+          sizeBytes: buffer.length,
+          relativePath,
+          publicUrl,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // --- Admin Pro Analytics & CSV Export (v14) ---
+  app.get("/api/admin/analytics", requireAdmin, async (_req, res, next) => {
+    try {
+      const [products, orders, vouchers, bookings, totalCustomers] = await Promise.all([
+        repo.listProducts(),
+        repo.listOrders(500),
+        repo.listVouchers(),
+        repo.listBookings({ status: "all" }),
+        repo.countCustomers(),
+      ]);
+
+      const productById = new Map(products.map((p) => [p.id, p]));
+      const totalRevenueVnd = orders.reduce((sum, o) => sum + o.totalVnd, 0);
+      const paidRevenueVnd = orders
+        .filter((o) => o.paymentStatus === "paid")
+        .reduce((sum, o) => sum + o.totalVnd, 0);
+      const unpaidRevenueVnd = Math.max(0, totalRevenueVnd - paidRevenueVnd);
+      const totalDiscountGivenVnd = orders.reduce(
+        (sum, o) => sum + (o.discountVnd ?? 0),
+        0,
+      );
+      const voucherOrdersCount = orders.filter(
+        (o) => Boolean(o.voucherCode) && (o.discountVnd ?? 0) > 0,
+      ).length;
+      const paidOrdersCount = orders.filter((o) => o.paymentStatus === "paid").length;
+      const avgOrderValueVnd =
+        orders.length > 0 ? Math.round(totalRevenueVnd / orders.length) : 0;
+      const conversionPaidPct =
+        orders.length > 0 ? Math.round((paidOrdersCount / orders.length) * 100) : 0;
+
+      // Revenue by date (YYYY-MM-DD)
+      const dayMap = new Map<
+        string,
+        { date: string; revenueVnd: number; paidVnd: number; ordersCount: number }
+      >();
+      for (const order of orders) {
+        const day = order.createdAt.slice(0, 10);
+        const cur = dayMap.get(day) ?? {
+          date: day,
+          revenueVnd: 0,
+          paidVnd: 0,
+          ordersCount: 0,
+        };
+        cur.revenueVnd += order.totalVnd;
+        if (order.paymentStatus === "paid") cur.paidVnd += order.totalVnd;
+        cur.ordersCount += 1;
+        dayMap.set(day, cur);
+      }
+      const revenueByDate = Array.from(dayMap.values())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-14);
+
+      // Top products & revenue by category
+      const prodStatsMap = new Map<
+        string,
+        {
+          productId: string;
+          sku: string;
+          nameVi: string;
+          category: PartCategory;
+          unitsSold: number;
+          revenueVnd: number;
+          stockQty: number;
+        }
+      >();
+      const catStatsMap = new Map<
+        PartCategory,
+        { category: PartCategory; label: string; revenueVnd: number; unitsSold: number }
+      >();
+      let totalUnitsSold = 0;
+
+      for (const order of orders) {
+        for (const item of order.items) {
+          totalUnitsSold += item.quantity;
+          const matched = productById.get(item.productId);
+          const category: PartCategory = matched?.category ?? "bi-led";
+          const curProd = prodStatsMap.get(item.productId) ?? {
+            productId: item.productId,
+            sku: matched?.sku ?? item.sku,
+            nameVi: matched?.nameVi ?? item.nameVi,
+            category,
+            unitsSold: 0,
+            revenueVnd: 0,
+            stockQty: matched?.stockQty ?? 0,
+          };
+          curProd.unitsSold += item.quantity;
+          curProd.revenueVnd += item.lineTotalVnd;
+          prodStatsMap.set(item.productId, curProd);
+
+          const curCat = catStatsMap.get(category) ?? {
+            category,
+            label: CATEGORY_LABELS_VI[category],
+            revenueVnd: 0,
+            unitsSold: 0,
+          };
+          curCat.revenueVnd += item.lineTotalVnd;
+          curCat.unitsSold += item.quantity;
+          catStatsMap.set(category, curCat);
+        }
+      }
+
+      const topProducts = Array.from(prodStatsMap.values())
+        .sort((a, b) => b.revenueVnd - a.revenueVnd)
+        .slice(0, 6);
+
+      const totalCategoryRev = Array.from(catStatsMap.values()).reduce(
+        (sum, c) => sum + c.revenueVnd,
+        0,
+      );
+      const revenueByCategory = Array.from(catStatsMap.values())
+        .sort((a, b) => b.revenueVnd - a.revenueVnd)
+        .map((c) => ({
+          ...c,
+          sharePct:
+            totalCategoryRev > 0
+              ? Math.round((c.revenueVnd / totalCategoryRev) * 100)
+              : 0,
+        }));
+
+      const bookingsByBranch = VALID_BRANCHES.map((branch) => {
+        const list = bookings.filter((b) => b.garageBranch === branch);
+        return {
+          branch,
+          label: BRANCH_LABELS_VI[branch],
+          total: list.length,
+          pending: list.filter((b) => b.status === "pending").length,
+          confirmedOrDone: list.filter(
+            (b) =>
+              b.status === "confirmed" ||
+              b.status === "in_bay" ||
+              b.status === "completed",
+          ).length,
+        };
+      });
+
+      const orderStatusBreakdown = VALID_ORDER_STATUS.map((status) => ({
+        status,
+        count: orders.filter((o) => o.status === status).length,
+      }));
+
+      res.json({
+        item: {
+          summary: {
+            totalRevenueVnd,
+            paidRevenueVnd,
+            unpaidRevenueVnd,
+            avgOrderValueVnd,
+            totalDiscountGivenVnd,
+            voucherOrdersCount,
+            conversionPaidPct,
+            totalUnitsSold,
+            totalOrders: orders.length,
+            totalCustomers,
+            totalBookings: bookings.length,
+            activeVouchers: vouchers.filter((v) => v.active).length,
+          },
+          revenueByDate,
+          topProducts,
+          revenueByCategory,
+          bookingsByBranch,
+          orderStatusBreakdown,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get("/api/admin/orders/export.csv", requireAdmin, async (_req, res, next) => {
+    try {
+      const orders = await repo.listOrders(1000);
+      const headers = [
+        "MaDon",
+        "NgayDat",
+        "KhachHang",
+        "SoDienThoai",
+        "DongXe",
+        "DiaChiGiaoHang",
+        "SanPham",
+        "TamTinhVnd",
+        "MaGiamGia",
+        "GiamGiaVnd",
+        "PhiShipVnd",
+        "TongThuVnd",
+        "ThanhToan",
+        "MaGiaoDich",
+        "TrangThai",
+        "GhiChu",
+      ];
+
+      const lines = [headers.join(",")];
+      for (const o of orders) {
+        const itemsSummary = o.items
+          .map(
+            (i) =>
+              `${i.nameVi}${i.selectedKelvin ? ` [${i.selectedKelvin}]` : ""} x${i.quantity}`,
+          )
+          .join(" | ");
+        lines.push(
+          [
+            o.orderCode,
+            o.createdAt,
+            o.customerName,
+            o.phone,
+            o.vehicleInfo,
+            o.shippingAddress,
+            itemsSummary,
+            o.subtotalVnd,
+            o.voucherCode ?? "",
+            o.discountVnd ?? 0,
+            o.shippingFeeVnd,
+            o.totalVnd,
+            o.paymentStatus === "paid" ? "DA_THANH_TOAN" : "CHUA_CK_COD",
+            o.paymentRef ?? "",
+            o.status,
+            o.note ?? "",
+          ]
+            .map(escapeCsvCell)
+            .join(","),
+        );
+      }
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const csvContent = `\uFEFF${lines.join("\r\n")}\r\n`;
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="akari-yokocho-orders-${dateTag}.csv"`,
+      );
+      res.send(csvContent);
+    } catch (err) {
+      next(err);
+    }
   });
 
   // --- Admin Review Moderation Endpoints (v8) ---

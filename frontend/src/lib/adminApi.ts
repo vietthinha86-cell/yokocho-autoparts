@@ -1,5 +1,6 @@
 import type {
   AdminAiConfigResponse,
+  AdminAnalyticsResponse,
   AdminBookingsResponse,
   AdminOverviewResponse,
   AdminProfile,
@@ -497,5 +498,94 @@ export async function updateAdminBookingStatus(
     return { ok: false, error: data.error ?? "Cập nhật trạng thái lịch hẹn thất bại." };
   }
   return { ok: true, item: data.item };
+}
+
+export async function fetchAdminAnalytics(
+  token: string,
+): Promise<{ ok: boolean; item?: AdminAnalyticsResponse; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/analytics`, {
+      headers: authHeaders(token, false),
+      cache: "no-store",
+    });
+    const data = (await res.json()) as {
+      item?: AdminAnalyticsResponse;
+      error?: string;
+    };
+    if (!res.ok || !data.item) {
+      return { ok: false, error: data.error ?? "Không tải được báo cáo phân tích." };
+    }
+    return { ok: true, item: data.item };
+  } catch {
+    return { ok: false, error: "Không kết nối được backend analytics." };
+  }
+}
+
+export async function downloadAdminOrdersCsv(
+  token: string,
+): Promise<{ ok: boolean; filename?: string; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/orders/export.csv`, {
+      headers: authHeaders(token, false),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      return { ok: false, error: "Không thể xuất file CSV đơn hàng." };
+    }
+    const blob = await res.blob();
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const filename = `akari-yokocho-orders-${dateTag}.csv`;
+    const blobUrl = window.URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = blobUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.URL.revokeObjectURL(blobUrl);
+    return { ok: true, filename };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi tải báo cáo CSV." };
+  }
+}
+
+export async function uploadAdminProductImage(
+  token: string,
+  filename: string,
+  dataUrl: string,
+): Promise<{
+  ok: boolean;
+  item?: {
+    filename: string;
+    contentType: string;
+    sizeBytes: number;
+    relativePath: string;
+    publicUrl: string;
+  };
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/media/upload`, {
+      method: "POST",
+      headers: authHeaders(token),
+      body: JSON.stringify({ filename, dataUrl }),
+    });
+    const data = (await res.json()) as {
+      item?: {
+        filename: string;
+        contentType: string;
+        sizeBytes: number;
+        relativePath: string;
+        publicUrl: string;
+      };
+      error?: string;
+    };
+    if (!res.ok || !data.item) {
+      return { ok: false, error: data.error ?? "Tải ảnh lên server thất bại." };
+    }
+    return { ok: true, item: data.item };
+  } catch {
+    return { ok: false, error: "Không kết nối được server upload ảnh." };
+  }
 }
 
