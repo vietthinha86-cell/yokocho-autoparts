@@ -377,3 +377,55 @@ export interface AdminAnalyticsResponse {
     count: number;
   }>;
 }
+
+export type BuildSlotKey = "headlight" | "fog" | "rear" | "night_jdm";
+
+export interface BuildSlotSelection {
+  productId: string;
+  selectedKelvin?: string;
+}
+
+export type BuildSlotMap = Partial<Record<BuildSlotKey, BuildSlotSelection>>;
+
+export interface SavedBuildRecord {
+  id: string;
+  shareCode: string;
+  customerId?: string;
+  title: string;
+  vehicleMake: string;
+  vehicleModel: string;
+  vehicleYear: string;
+  drivingStyle: string;
+  slots: BuildSlotMap;
+  subtotalVnd: number;
+  discountPct: number;
+  totalVnd: number;
+  totalWatts: number;
+  totalLumens: number;
+  viewCount: number;
+  createdAt: string;
+}
+
+export interface BuildEvaluationResult {
+  equippedCount: number;
+  subtotalVnd: number;
+  discountPct: number;
+  discountVnd: number;
+  totalVnd: number;
+  totalWatts: number;
+  totalLumens: number;
+  electricalLoadPct: number;
+  freeInstallation: boolean;
+  compatibilityStatus: "perfect" | "needs_bracket";
+  recommendedSockets: string[];
+  warnings: string[];
+  slots: Array<{
+    slot: BuildSlotKey;
+    product: AutoPartProduct;
+    selectedKelvin?: string;
+    compatible: boolean;
+    fitNoteVi: string;
+    watts: number;
+    lumens: number;
+  }>;
+}

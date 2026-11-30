@@ -10,6 +10,7 @@ import type {
   OrderRecord,
   ProductReviewRecord,
   ReviewStatus,
+  SavedBuildRecord,
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
@@ -123,6 +124,10 @@ export interface GarageRepository {
     bookingCode: string,
     status: BookingStatus,
   ): Promise<InstallationBookingRecord | null>;
+  listSavedBuilds(limit?: number): Promise<SavedBuildRecord[]>;
+  findSavedBuildByCode(shareCode: string): Promise<SavedBuildRecord | null>;
+  createSavedBuild(build: SavedBuildRecord): Promise<SavedBuildRecord>;
+  incrementSavedBuildViews(shareCode: string): Promise<void>;
   close?(): Promise<void>;
 }
 

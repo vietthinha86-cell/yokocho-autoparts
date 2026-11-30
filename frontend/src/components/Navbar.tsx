@@ -72,6 +72,12 @@ export function Navbar({ cartCount, apiConnected, onOpenCart, onOpenAi }: Navbar
           <a href="#catalog" className="transition-colors hover:text-[#ff4d5e]">
             Kệ Hàng Đêm
           </a>
+          <Link
+            href="/build-xe"
+            className="font-semibold text-amber-300 transition-colors hover:text-amber-200"
+          >
+            Build Xe Đêm
+          </Link>
           <a href="#simulator" className="flex items-center gap-1.5 transition-colors hover:text-amber-300">
             <Sparkles className="h-3.5 w-3.5 text-[#ff2e43]" />
             Thử Ánh Sáng

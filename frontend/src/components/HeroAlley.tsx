@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDownRight, Eye, ShieldCheck, Sparkles, Wrench } from "lucide-react";
+import Link from "next/link";
+import { ArrowDownRight, Eye, ShieldCheck, Sliders, Sparkles, Wrench } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ChochinLantern } from "./ChochinLantern";
 import { MidnightRainCanvas, type CanvasPointerTarget } from "./MidnightRainCanvas";
@@ -204,6 +205,14 @@ export function HeroAlley() {
               <Sparkles className="h-4 w-4" />
               <span>Thử Tia Đèn Mưa Đêm</span>
             </a>
+
+            <Link
+              href="/build-xe"
+              className="chamfer-sm font-display inline-flex items-center gap-2 border border-red-600/65 bg-[#13060a]/88 px-5 py-3 text-[13px] font-semibold tracking-wide text-zinc-100 backdrop-blur-md transition hover:border-[#ff4d5e] hover:text-white"
+            >
+              <Sliders className="h-4 w-4 text-[#ff4d5e]" />
+              <span>Phối Cấu Hình Xe</span>
+            </Link>
           </div>
         </div>
 

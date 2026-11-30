@@ -9,6 +9,7 @@ import {
   DEFAULT_DEMO_ORDERS,
   DEFAULT_INSTALLATION_BOOKINGS,
   DEFAULT_PRODUCT_REVIEWS,
+  DEFAULT_SAVED_BUILDS,
   DEFAULT_VOUCHERS,
   VEHICLE_COMBOS,
   VEHICLE_FITMENTS,
@@ -25,6 +26,7 @@ import type {
   OrderRecord,
   ProductReviewRecord,
   ReviewStatus,
+  SavedBuildRecord,
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
@@ -47,6 +49,7 @@ interface JsonStoreState {
   reviews: ProductReviewRecord[];
   vouchers: VoucherRecord[];
   bookings: InstallationBookingRecord[];
+  savedBuilds: SavedBuildRecord[];
 }
 
 export class JsonRepository implements GarageRepository {
@@ -102,6 +105,7 @@ export class JsonRepository implements GarageRepository {
       reviews: DEFAULT_PRODUCT_REVIEWS.map((r) => ({ ...r })),
       vouchers: DEFAULT_VOUCHERS.map((v) => ({ ...v })),
       bookings: DEFAULT_INSTALLATION_BOOKINGS.map((b) => ({ ...b })),
+      savedBuilds: DEFAULT_SAVED_BUILDS.map((b) => ({ ...b, slots: { ...b.slots } })),
     };
 
     if (!fs.existsSync(this.filePath)) {
@@ -145,6 +149,9 @@ export class JsonRepository implements GarageRepository {
           reviews: Array.isArray(obj.reviews) ? obj.reviews : baseState.reviews,
           vouchers: Array.isArray(obj.vouchers) ? obj.vouchers : baseState.vouchers,
           bookings: Array.isArray(obj.bookings) ? obj.bookings : baseState.bookings,
+          savedBuilds: Array.isArray(obj.savedBuilds)
+            ? obj.savedBuilds
+            : baseState.savedBuilds,
         };
       }
       return baseState;
@@ -606,6 +613,39 @@ export class JsonRepository implements GarageRepository {
     this.state.bookings[idx] = updated;
     this.save();
     return updated;
+  }
+
+  async listSavedBuilds(limit = 12): Promise<SavedBuildRecord[]> {
+    return this.state.savedBuilds
+      .slice()
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+      .slice(0, limit);
+  }
+
+  async findSavedBuildByCode(shareCode: string): Promise<SavedBuildRecord | null> {
+    const normalized = shareCode.trim().toUpperCase();
+    return (
+      this.state.savedBuilds.find((b) => b.shareCode.toUpperCase() === normalized) ?? null
+    );
+  }
+
+  async createSavedBuild(build: SavedBuildRecord): Promise<SavedBuildRecord> {
+    this.state.savedBuilds.unshift(build);
+    this.save();
+    return build;
+  }
+
+  async incrementSavedBuildViews(shareCode: string): Promise<void> {
+    const normalized = shareCode.trim().toUpperCase();
+    const idx = this.state.savedBuilds.findIndex(
+      (b) => b.shareCode.toUpperCase() === normalized,
+    );
+    if (idx === -1) return;
+    this.state.savedBuilds[idx] = {
+      ...this.state.savedBuilds[idx],
+      viewCount: this.state.savedBuilds[idx].viewCount + 1,
+    };
+    this.save();
   }
 }
 

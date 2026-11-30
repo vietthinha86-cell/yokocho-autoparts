@@ -974,4 +974,79 @@ describe("Akari Yokocho AutoParts API", () => {
       await new Promise<void>((resolve) => rlServer.close(() => resolve()));
     }
   });
+
+  it("evaluates night vehicle builds, saves shareable build codes, and increments view counts", async () => {
+    // 1. Evaluate a 4-slot full night build => 10% combo discount + free installation
+    const evalRes = await fetch(`${baseUrl}/api/builds/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vehicleMake: "Honda",
+        slots: {
+          headlight: { productId: "akari-biled-yami-v9", selectedKelvin: "6000K" },
+          fog: { productId: "kuro-fog-kitsune-f30", selectedKelvin: "3000K" },
+          rear: { productId: "yokocho-tail-oni-seq", selectedKelvin: "Crimson 630nm" },
+          night_jdm: { productId: "yokocho-underbody-amber", selectedKelvin: "Crimson Red" },
+        },
+      }),
+    });
+    assert.equal(evalRes.status, 200);
+    const evalData = (await evalRes.json()) as {
+      item: {
+        equippedCount: number;
+        discountPct: number;
+        freeInstallation: boolean;
+        compatibilityStatus: string;
+        totalWatts: number;
+        totalLumens: number;
+        totalVnd: number;
+      };
+    };
+    assert.equal(evalData.item.equippedCount, 4);
+    assert.equal(evalData.item.discountPct, 10);
+    assert.equal(evalData.item.freeInstallation, true);
+    assert.equal(evalData.item.compatibilityStatus, "perfect");
+    assert.ok(evalData.item.totalWatts > 150);
+    assert.ok(evalData.item.totalLumens >= 16000);
+
+    // 2. Save & share build
+    const shareRes = await fetch(`${baseUrl}/api/builds/share`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Civic Đêm Mưa Full 4 Khe",
+        vehicleMake: "Honda",
+        vehicleModel: "Civic RS",
+        vehicleYear: "2024",
+        drivingStyle: "showcar",
+        slots: {
+          headlight: { productId: "akari-biled-yami-v9", selectedKelvin: "6000K" },
+          fog: { productId: "kuro-fog-kitsune-f30", selectedKelvin: "3000K" },
+        },
+      }),
+    });
+    assert.equal(shareRes.status, 201);
+    const shared = (await shareRes.json()) as {
+      item: { shareCode: string; discountPct: number; viewCount: number };
+    };
+    assert.match(shared.item.shareCode, /^BLD-/);
+    assert.equal(shared.item.discountPct, 5);
+
+    // 3. Retrieve by shareCode & verify viewCount increments
+    const loadRes = await fetch(`${baseUrl}/api/builds/${shared.item.shareCode}`);
+    assert.equal(loadRes.status, 200);
+    const loaded = (await loadRes.json()) as {
+      item: { shareCode: string; viewCount: number };
+      evaluation: { equippedCount: number };
+    };
+    assert.equal(loaded.item.shareCode, shared.item.shareCode);
+    assert.equal(loaded.item.viewCount, 2);
+    assert.equal(loaded.evaluation.equippedCount, 2);
+
+    // 4. Community builds feed includes seeded + newly shared build
+    const listRes = await fetch(`${baseUrl}/api/builds`);
+    assert.equal(listRes.status, 200);
+    const listData = (await listRes.json()) as { items: Array<{ shareCode: string }> };
+    assert.ok(listData.items.some((b) => b.shareCode === shared.item.shareCode));
+  });
 });

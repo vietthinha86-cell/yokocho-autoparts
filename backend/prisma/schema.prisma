@@ -184,3 +184,25 @@ model InstallationBooking {
   @@index([phone])
 }
 
+model SavedBuild {
+  id            String   @id @default(cuid())
+  shareCode     String   @unique
+  customerId    String?
+  title         String
+  vehicleMake   String
+  vehicleModel  String
+  vehicleYear   String
+  drivingStyle  String
+  slotItemsJson Json
+  subtotalVnd   Int
+  discountPct   Int      @default(0)
+  totalVnd      Int
+  totalWatts    Int      @default(0)
+  totalLumens   Int      @default(0)
+  viewCount     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  @@index([customerId])
+  @@index([createdAt])
+}
+

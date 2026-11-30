@@ -4,6 +4,8 @@ import type {
   AutoPartProduct,
   BeamModeChoice,
   BookingSlotAvailability,
+  BuildEvaluationResult,
+  BuildSlotMap,
   DrivingProfile,
   GarageBranchId,
   InstallationBookingRecord,
@@ -11,6 +13,7 @@ import type {
   OrderRecord,
   ProductReviewRecord,
   ReviewsFeedResponse,
+  SavedBuildRecord,
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
@@ -854,6 +857,131 @@ export async function submitInstallationBooking(payload: {
     return {
       ok: false,
       error: "Không kết nối được Backend API (localhost:4000) để giữ khoang lắp đặt.",
+    };
+  }
+}
+
+export const FALLBACK_SAVED_BUILDS: SavedBuildRecord[] = [
+  {
+    id: "bld-seed-civic",
+    shareCode: "BLD-CIVIC9",
+    title: "Civic RS Phố Đêm Kyoto — Full 3 Món",
+    vehicleMake: "Honda",
+    vehicleModel: "Civic RS Turbo",
+    vehicleYear: "2023",
+    drivingStyle: "city",
+    slots: {
+      headlight: { productId: "akari-biled-yami-v9", selectedKelvin: "6000K" },
+      fog: { productId: "kuro-fog-kitsune-f30", selectedKelvin: "3000K" },
+      rear: { productId: "yokocho-tail-oni-seq", selectedKelvin: "Crimson 630nm" },
+    },
+    subtotalVnd: 18_200_000,
+    discountPct: 8,
+    totalVnd: 16_744_000,
+    totalWatts: 163,
+    totalLumens: 16200,
+    viewCount: 18,
+    createdAt: "2026-11-25T15:00:00.000Z",
+  },
+  {
+    id: "bld-seed-ranger",
+    shareCode: "BLD-PASS3K",
+    title: "Ranger Wildtrak Xuyên Sương Đèo Bảo Lộc",
+    vehicleMake: "Ford",
+    vehicleModel: "Ranger Wildtrak",
+    vehicleYear: "2024",
+    drivingStyle: "mountain_rain",
+    slots: {
+      headlight: { productId: "shinigami-led-bulb-h11", selectedKelvin: "4300K" },
+      fog: { productId: "kuro-fog-kitsune-f30", selectedKelvin: "3000K" },
+      rear: { productId: "piaa-horn-kabuki" },
+    },
+    subtotalVnd: 6_250_000,
+    discountPct: 8,
+    totalVnd: 5_750_000,
+    totalWatts: 110,
+    totalLumens: 13600,
+    viewCount: 12,
+    createdAt: "2026-11-26T10:20:00.000Z",
+  },
+];
+
+export async function fetchSavedBuilds(): Promise<SavedBuildRecord[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/builds`, { cache: "no-store" });
+    if (!res.ok) return FALLBACK_SAVED_BUILDS;
+    const data = (await res.json()) as { items?: SavedBuildRecord[] };
+    return Array.isArray(data.items) && data.items.length > 0
+      ? data.items
+      : FALLBACK_SAVED_BUILDS;
+  } catch {
+    return FALLBACK_SAVED_BUILDS;
+  }
+}
+
+export async function fetchSavedBuildByCode(
+  shareCode: string,
+): Promise<SavedBuildRecord | null> {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/api/builds/${encodeURIComponent(shareCode.trim())}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { item?: SavedBuildRecord };
+    return data.item ?? null;
+  } catch {
+    return (
+      FALLBACK_SAVED_BUILDS.find(
+        (b) => b.shareCode.toUpperCase() === shareCode.trim().toUpperCase(),
+      ) ?? null
+    );
+  }
+}
+
+export async function shareNightBuild(payload: {
+  title?: string;
+  vehicleMake: string;
+  vehicleModel: string;
+  vehicleYear: string;
+  drivingStyle: string;
+  slots: BuildSlotMap;
+}): Promise<{
+  ok: boolean;
+  item?: SavedBuildRecord;
+  evaluation?: BuildEvaluationResult;
+  error?: string;
+}> {
+  try {
+    let token: string | null = null;
+    if (typeof window !== "undefined") {
+      try {
+        token = window.localStorage.getItem("akari_customer_token_v1");
+      } catch {
+        token = null;
+      }
+    }
+    const res = await fetch(`${API_BASE_URL}/api/builds/share`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as {
+      item?: SavedBuildRecord;
+      evaluation?: BuildEvaluationResult;
+      error?: string;
+    };
+    if (!res.ok || !data.item) {
+      return { ok: false, error: data.error ?? "Không thể lưu cấu hình xe." };
+    }
+    return { ok: true, item: data.item, evaluation: data.evaluation };
+  } catch {
+    return {
+      ok: false,
+      error: "Không kết nối được Backend API (localhost:4000) để tạo link chia sẻ.",
     };
   }
 }

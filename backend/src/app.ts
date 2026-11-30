@@ -43,6 +43,8 @@ import type {
   AutoPartProduct,
   BeamModeChoice,
   BookingStatus,
+  BuildSlotKey,
+  BuildSlotMap,
   CustomerGarageVehicle,
   GarageBranchId,
   InstallationBookingRecord,
@@ -53,7 +55,9 @@ import type {
   PartCategory,
   ProductReviewRecord,
   ReviewStatus,
+  SavedBuildRecord,
   StockStatus,
+  VehicleFitment,
   VoucherDiscountType,
   VoucherRecord,
 } from "./types.ts";
@@ -135,6 +139,135 @@ const BRANCH_LABELS_VI: Record<GarageBranchId, string> = {
   hcm_binhthanh: "Xưởng Bình Thạnh",
   hn_caugiay: "Xưởng Cầu Giấy HN",
 };
+
+const VALID_BUILD_SLOTS: BuildSlotKey[] = ["headlight", "fog", "rear", "night_jdm"];
+
+function generateBuildShareCode(): string {
+  const randomPart = crypto.randomBytes(3).toString("hex").toUpperCase();
+  return `BLD-${randomPart}`;
+}
+
+function parseWattsFromSpec(raw?: string): number {
+  if (!raw) return 0;
+  const matches = Array.from(raw.matchAll(/(\d+(?:\.\d+)?)\s*W/gi)).map((m) =>
+    Number(m[1]),
+  );
+  if (matches.length === 0) return 0;
+  const peak = Math.max(...matches);
+  return /\/\s*bóng/i.test(raw) ? Math.round(peak * 2) : Math.round(peak);
+}
+
+function parseLumensFromSpec(raw?: string): number {
+  if (!raw) return 0;
+  const match = /(\d{1,3}(?:[.,]\d{3})+|\d{3,6})\s*lm/i.exec(raw);
+  if (!match) return 0;
+  return Number(match[1].replace(/[.,]/g, "")) || 0;
+}
+
+function sanitizeBuildSlots(raw: unknown): BuildSlotMap {
+  if (!raw || typeof raw !== "object") return {};
+  const obj = raw as Record<string, unknown>;
+  const clean: BuildSlotMap = {};
+  for (const key of VALID_BUILD_SLOTS) {
+    const entry = obj[key];
+    if (entry && typeof entry === "object") {
+      const e = entry as Record<string, unknown>;
+      const productId =
+        typeof e.productId === "string" ? e.productId.trim().slice(0, 80) : "";
+      if (productId) {
+        const selectedKelvin =
+          typeof e.selectedKelvin === "string" && e.selectedKelvin.trim()
+            ? e.selectedKelvin.trim().slice(0, 40)
+            : undefined;
+        clean[key] = { productId, selectedKelvin };
+      }
+    }
+  }
+  return clean;
+}
+
+function evaluateNightBuild(
+  vehicleMake: string,
+  slots: BuildSlotMap,
+  catalog: AutoPartProduct[],
+  fitments: VehicleFitment[],
+) {
+  const makeNorm = vehicleMake.trim().toLowerCase();
+  const matchedFitment = fitments.find((f) => f.make.toLowerCase() === makeNorm);
+  const slotChecks: Array<{
+    slot: BuildSlotKey;
+    product: AutoPartProduct;
+    selectedKelvin?: string;
+    compatible: boolean;
+    fitNoteVi: string;
+    watts: number;
+    lumens: number;
+  }> = [];
+
+  for (const slotKey of VALID_BUILD_SLOTS) {
+    const pick = slots[slotKey];
+    if (!pick) continue;
+    const product = catalog.find((p) => p.id === pick.productId || p.slug === pick.productId);
+    if (!product) continue;
+    const compatible =
+      !makeNorm ||
+      product.compatibleVehicles.some((v) => v.toLowerCase() === makeNorm);
+    slotChecks.push({
+      slot: slotKey,
+      product,
+      selectedKelvin: pick.selectedKelvin ?? product.specs.kelvin?.[0],
+      compatible,
+      fitNoteVi: compatible
+        ? `Khớp giắc / pat zin cho xe ${vehicleMake || "phổ thông"}`
+        : `Cần chế pat CNC riêng cho ${vehicleMake} (xưởng hỗ trợ tại chỗ)`,
+      watts: parseWattsFromSpec(product.specs.wattage),
+      lumens: parseLumensFromSpec(product.specs.lumens),
+    });
+  }
+
+  const equippedCount = slotChecks.length;
+  const subtotalVnd = slotChecks.reduce((s, item) => s + item.product.priceVnd, 0);
+  const discountPct =
+    equippedCount >= 4 ? 10 : equippedCount === 3 ? 8 : equippedCount === 2 ? 5 : 0;
+  const discountVnd = Math.round((subtotalVnd * discountPct) / 100);
+  const totalVnd = Math.max(0, subtotalVnd - discountVnd);
+  const totalWatts = slotChecks.reduce((s, item) => s + item.watts, 0);
+  const totalLumens = slotChecks.reduce((s, item) => s + item.lumens, 0);
+  const electricalLoadPct = Math.min(100, Math.round((totalWatts / 260) * 100));
+  const incompatibleCount = slotChecks.filter((s) => !s.compatible).length;
+  const warnings: string[] = [];
+  if (incompatibleCount > 0) {
+    warnings.push(
+      `Có ${incompatibleCount} món cần pat CNC bổ sung khi lắp trên ${vehicleMake} — kỹ thuật viên xưởng sẽ gia công chuẩn zin.`,
+    );
+  }
+  if (totalWatts > 180) {
+    warnings.push(
+      "Tổng tải trên 180W: khuyên dùng kèm bộ dây rơ-le cầu chì độc lập (tặng kèm khi đặt từ 3 món).",
+    );
+  }
+  if (equippedCount >= 3) {
+    warnings.push(
+      "Đủ chuẩn Combo 3+ món: tặng miễn phí công lắp đặt & căn chỉnh mặt cắt Laser 25m tại xưởng!",
+    );
+  }
+
+  return {
+    equippedCount,
+    subtotalVnd,
+    discountPct,
+    discountVnd,
+    totalVnd,
+    totalWatts,
+    totalLumens,
+    electricalLoadPct,
+    freeInstallation: equippedCount >= 3,
+    compatibilityStatus: incompatibleCount === 0 ? "perfect" : "needs_bracket",
+    recommendedSockets: matchedFitment?.recommendedSockets ?? [],
+    warnings,
+    slots: slotChecks,
+  };
+}
 
 function evaluateVoucher(
   voucher: VoucherRecord | null,
@@ -364,6 +497,123 @@ export function createApp(options: AppOptions = {}) {
     try {
       const items = await repo.listCombos();
       res.json({ items });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // --- Interactive Night Garage Build Configurator & Shared Builds (v16) ---
+  app.get("/api/builds", async (_req, res, next) => {
+    try {
+      const items = await repo.listSavedBuilds(12);
+      res.json({ items });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/builds/evaluate", async (req, res, next) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const vehicleMake =
+        typeof body.vehicleMake === "string" ? body.vehicleMake.trim() : "Honda";
+      const slots = sanitizeBuildSlots(body.slots);
+      const [catalog, fitments] = await Promise.all([
+        repo.listProducts(),
+        repo.listFitments(),
+      ]);
+      const evaluation = evaluateNightBuild(vehicleMake, slots, catalog, fitments);
+      res.json({ item: evaluation });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/builds/share", writeLimiter, async (req, res, next) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const vehicleMake =
+        typeof body.vehicleMake === "string" ? body.vehicleMake.trim().slice(0, 40) : "";
+      const vehicleModel =
+        typeof body.vehicleModel === "string" ? body.vehicleModel.trim().slice(0, 60) : "";
+      const vehicleYear =
+        typeof body.vehicleYear === "string" ? body.vehicleYear.trim().slice(0, 16) : "2024";
+      const drivingStyle =
+        typeof body.drivingStyle === "string" ? body.drivingStyle.trim().slice(0, 32) : "city";
+      const rawTitle =
+        typeof body.title === "string" ? body.title.trim().slice(0, 100) : "";
+      const slots = sanitizeBuildSlots(body.slots);
+
+      if (!vehicleMake) {
+        res.status(400).json({ error: "Vui lòng chọn Hãng xe trước khi lưu cấu hình." });
+        return;
+      }
+
+      const [catalog, fitments] = await Promise.all([
+        repo.listProducts(),
+        repo.listFitments(),
+      ]);
+      const evaluation = evaluateNightBuild(vehicleMake, slots, catalog, fitments);
+      if (evaluation.equippedCount === 0) {
+        res.status(400).json({
+          error: "Hãy chọn ít nhất 1 phụ tùng vào khe lắp đặt trước khi lưu & chia sẻ.",
+        });
+        return;
+      }
+
+      const optionalCustomer = extractOptionalCustomer(req, options.jwtSecret);
+      const buildTitle =
+        rawTitle ||
+        `${vehicleMake} ${vehicleModel || "Custom"} ${vehicleYear} — Cấu Hình ${evaluation.equippedCount} Món`;
+
+      const record: SavedBuildRecord = {
+        id: `bld-${crypto.randomUUID().slice(0, 8)}`,
+        shareCode: generateBuildShareCode(),
+        customerId: optionalCustomer?.sub,
+        title: buildTitle,
+        vehicleMake,
+        vehicleModel: vehicleModel || "Tiêu chuẩn",
+        vehicleYear: vehicleYear || "2024",
+        drivingStyle,
+        slots,
+        subtotalVnd: evaluation.subtotalVnd,
+        discountPct: evaluation.discountPct,
+        totalVnd: evaluation.totalVnd,
+        totalWatts: evaluation.totalWatts,
+        totalLumens: evaluation.totalLumens,
+        viewCount: 1,
+        createdAt: new Date().toISOString(),
+      };
+
+      const created = await repo.createSavedBuild(record);
+      res.status(201).json({ item: created, evaluation });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get("/api/builds/:shareCode", async (req, res, next) => {
+    try {
+      const found = await repo.findSavedBuildByCode(req.params.shareCode);
+      if (!found) {
+        res.status(404).json({ error: "Không tìm thấy cấu hình xe với mã chia sẻ này." });
+        return;
+      }
+      await repo.incrementSavedBuildViews(found.shareCode);
+      const [catalog, fitments] = await Promise.all([
+        repo.listProducts(),
+        repo.listFitments(),
+      ]);
+      const evaluation = evaluateNightBuild(
+        found.vehicleMake,
+        found.slots,
+        catalog,
+        fitments,
+      );
+      res.json({
+        item: { ...found, viewCount: found.viewCount + 1 },
+        evaluation,
+      });
     } catch (err) {
       next(err);
     }

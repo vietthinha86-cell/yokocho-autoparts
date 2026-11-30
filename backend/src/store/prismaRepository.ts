@@ -5,6 +5,7 @@ import type {
   AutoPartProduct,
   BeamModeChoice,
   BookingStatus,
+  BuildSlotMap,
   CustomerGarageVehicle,
   CustomerProfileRecord,
   GarageBranchId,
@@ -15,6 +16,7 @@ import type {
   PartCategory,
   ProductReviewRecord,
   ReviewStatus,
+  SavedBuildRecord,
   StockStatus,
   TechnicalSpec,
   VehicleBuildCombo,
@@ -35,6 +37,32 @@ type PrismaReviewRow = Awaited<ReturnType<PrismaClient["productReview"]["findMan
 type PrismaCustomerRow = Awaited<ReturnType<PrismaClient["customerUser"]["findMany"]>>[number];
 type PrismaVoucherRow = Awaited<ReturnType<PrismaClient["voucher"]["findMany"]>>[number];
 type PrismaBookingRow = Awaited<ReturnType<PrismaClient["installationBooking"]["findMany"]>>[number];
+type PrismaSavedBuildRow = Awaited<ReturnType<PrismaClient["savedBuild"]["findMany"]>>[number];
+
+function mapSavedBuild(row: PrismaSavedBuildRow): SavedBuildRecord {
+  const slots =
+    row.slotItemsJson && typeof row.slotItemsJson === "object"
+      ? ((row.slotItemsJson as unknown) as BuildSlotMap)
+      : {};
+  return {
+    id: row.id,
+    shareCode: row.shareCode,
+    customerId: row.customerId ?? undefined,
+    title: row.title,
+    vehicleMake: row.vehicleMake,
+    vehicleModel: row.vehicleModel,
+    vehicleYear: row.vehicleYear,
+    drivingStyle: row.drivingStyle,
+    slots,
+    subtotalVnd: row.subtotalVnd,
+    discountPct: row.discountPct,
+    totalVnd: row.totalVnd,
+    totalWatts: row.totalWatts,
+    totalLumens: row.totalLumens,
+    viewCount: row.viewCount,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
 
 function mapVoucher(row: PrismaVoucherRow): VoucherRecord {
   return {
@@ -810,6 +838,53 @@ export class PrismaRepository implements GarageRepository {
       data: { status },
     });
     return mapBooking(row);
+  }
+
+  async listSavedBuilds(limit = 12): Promise<SavedBuildRecord[]> {
+    const rows = await this.prisma.savedBuild.findMany({
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    });
+    return rows.map(mapSavedBuild);
+  }
+
+  async findSavedBuildByCode(shareCode: string): Promise<SavedBuildRecord | null> {
+    const row = await this.prisma.savedBuild.findFirst({
+      where: { shareCode: { equals: shareCode.trim(), mode: "insensitive" } },
+    });
+    return row ? mapSavedBuild(row) : null;
+  }
+
+  async createSavedBuild(build: SavedBuildRecord): Promise<SavedBuildRecord> {
+    const row = await this.prisma.savedBuild.create({
+      data: {
+        id: build.id,
+        shareCode: build.shareCode.toUpperCase(),
+        customerId: build.customerId ?? null,
+        title: build.title,
+        vehicleMake: build.vehicleMake,
+        vehicleModel: build.vehicleModel,
+        vehicleYear: build.vehicleYear,
+        drivingStyle: build.drivingStyle,
+        slotItemsJson: (build.slots as unknown) as Prisma.InputJsonValue,
+        subtotalVnd: build.subtotalVnd,
+        discountPct: build.discountPct,
+        totalVnd: build.totalVnd,
+        totalWatts: build.totalWatts,
+        totalLumens: build.totalLumens,
+        viewCount: build.viewCount,
+      },
+    });
+    return mapSavedBuild(row);
+  }
+
+  async incrementSavedBuildViews(shareCode: string): Promise<void> {
+    const existing = await this.findSavedBuildByCode(shareCode);
+    if (!existing) return;
+    await this.prisma.savedBuild.update({
+      where: { shareCode: existing.shareCode },
+      data: { viewCount: { increment: 1 } },
+    });
   }
 
   async close(): Promise<void> {
