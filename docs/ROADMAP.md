@@ -65,10 +65,9 @@ Dự án được chia thành **4 Phase** rõ ràng để bạn có thể phát 
 
 ## Phase 4 — Triển Khai Production, Monitoring & Vận Hành (Tuần 5+)
 
-### Deploy & DevOps
-- [ ] Deploy **Frontend** lên **Vercel** (Auto-deploy mỗi khi push branch `main`)
-- [ ] Deploy **Backend** lên **Render / Railway / VPS Docker** kèm PostgreSQL managed (Supabase hoặc Neon)
-- [ ] Cấu hình Custom Domain (VD: `akariyokocho.vn` & `api.akariyokocho.vn`) + SSL tự động
-- [ ] Thiết lập **Uptime Monitoring** (UptimeRobot / BetterStack) + **Error Tracking** (Sentry)
-- [ ] Tự động backup PostgreSQL hằng ngày + Staging branch (`develop`) trước khi merge vào `main`
+### Deploy, Bảo Mật & Vận Hành (Đã Đóng Gói Sẵn Production)
+- [x] Bảo mật Production Backend (`middleware/security.ts`): CORS allowlist theo `CORS_ORIGIN`, Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `HSTS`, `X-Request-Id`), Sliding-Window Rate Limiter chống spam/brute-force (`429`), Graceful Shutdown (`SIGTERM`/`SIGINT`) và Readiness Probe `GET /api/ready` đo độ trễ DB
+- [x] Đóng gói Deploy-as-Code 1-click: `render.yaml` (Render Blueprint + PostgreSQL), `frontend/vercel.json` + `frontend/.env.example`, full-stack Docker (`backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `.dockerignore`)
+- [x] Tự động Backup PostgreSQL đa nền tảng (`npm run db:backup` trong `backend/scripts/backup-db.ts`, xoay vòng giữ 14 snapshot mới nhất) & kiểm tra `prisma validate` trên GitHub Actions CI
+- [ ] Bấm kích hoạt Deploy live trên tài khoản **Vercel** (Frontend) + **Render** (Backend + PostgreSQL) & gắn Custom Domain / UptimeRobot khi sẵn sàng lên mạng công khai
 

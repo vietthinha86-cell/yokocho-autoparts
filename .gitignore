@@ -12,6 +12,7 @@ frontend/next-env.d.ts
 # Runtime / DB
 backend/data/
 backend/uploads/
+backend/backups/
 *.log
 npm-debug.log*
 

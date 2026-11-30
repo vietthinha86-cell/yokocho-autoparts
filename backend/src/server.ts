@@ -8,7 +8,20 @@ loadProjectEnv(true);
 const port = Number(process.env.PORT ?? 4000);
 const app = createApp();
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Akari Yokocho AutoParts API listening on http://localhost:${port}`);
-  void warmUpOllamaChatModel();
+  if (process.env.NODE_ENV !== "production") {
+    void warmUpOllamaChatModel();
+  }
 });
+
+function shutdown(signal: string): void {
+  console.log(`Received ${signal}. Closing HTTP server gracefully...`);
+  server.close(() => {
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 8_000).unref();
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

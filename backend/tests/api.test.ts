@@ -927,4 +927,51 @@ describe("Akari Yokocho AutoParts API", () => {
     assert.equal(staticRes.status, 200);
     assert.match(staticRes.headers.get("content-type") ?? "", /image\/png/i);
   });
+
+  it("sets security headers, exposes /api/ready probe, and enforces auth rate limiting", async () => {
+    const readyRes = await fetch(`${baseUrl}/api/ready`);
+    assert.equal(readyRes.status, 200);
+    assert.equal(readyRes.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(readyRes.headers.get("x-frame-options"), "DENY");
+    assert.equal(readyRes.headers.get("x-powered-by"), null);
+    assert.ok((readyRes.headers.get("x-request-id") ?? "").length >= 8);
+    const readyBody = (await readyRes.json()) as {
+      status: string;
+      catalogCount: number;
+      dbLatencyMs: number;
+    };
+    assert.equal(readyBody.status, "ready");
+    assert.ok(readyBody.catalogCount >= 8);
+    assert.ok(readyBody.dbLatencyMs >= 0);
+
+    // Isolated instance with tight auth rate limit to verify 429 behavior
+    const rlApp = createApp({
+      ordersFilePath: path.join(tempDir, "rl-orders.json"),
+      uploadsDir: path.join(tempDir, "rl-uploads"),
+      rateLimitMaxAuth: 2,
+    });
+    const rlServer = await new Promise<ReturnType<typeof rlApp.listen>>((resolve) => {
+      const s = rlApp.listen(0, () => resolve(s));
+    });
+    try {
+      const addr = rlServer.address();
+      assert.ok(addr && typeof addr === "object");
+      const rlBase = `http://127.0.0.1:${addr.port}`;
+      const attempt = () =>
+        fetch(`${rlBase}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "admin", password: "wrong-password" }),
+        });
+      const r1 = await attempt();
+      const r2 = await attempt();
+      const r3 = await attempt();
+      assert.equal(r1.status, 401);
+      assert.equal(r2.status, 401);
+      assert.equal(r3.status, 429);
+      assert.ok(Number(r3.headers.get("retry-after")) >= 1);
+    } finally {
+      await new Promise<void>((resolve) => rlServer.close(() => resolve()));
+    }
+  });
 });

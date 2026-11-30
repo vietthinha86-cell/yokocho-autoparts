@@ -1,0 +1,44 @@
+# Render Blueprint — 1-Click Deploy for AKARI YOKOCHO Backend + PostgreSQL
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: yokocho-autoparts-db
+    databaseName: yokocho_autoparts
+    user: yokocho
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: yokocho-autoparts-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npx prisma generate
+    preDeployCommand: npx prisma migrate deploy && npm run db:seed
+    startCommand: npm start
+    healthCheckPath: /api/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: yokocho-autoparts-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: AI_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false

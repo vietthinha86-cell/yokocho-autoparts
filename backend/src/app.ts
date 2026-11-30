@@ -31,6 +31,11 @@ import {
   NotificationDispatcher,
   verifyWebhookSignature,
 } from "./integrations/notifications.ts";
+import {
+  createRateLimiter,
+  parseAllowedOrigins,
+  securityHeadersMiddleware,
+} from "./middleware/security.ts";
 import { JsonRepository } from "./store/jsonRepository.ts";
 import { PrismaRepository } from "./store/prismaRepository.ts";
 import { toPublicCustomer, type GarageRepository } from "./store/repository.ts";
@@ -59,6 +64,8 @@ export interface AppOptions {
   repository?: GarageRepository;
   jwtSecret?: string;
   webhookSecret?: string;
+  rateLimitMaxAuth?: number;
+  rateLimitMaxWrite?: number;
 }
 
 const FREE_SHIPPING_THRESHOLD_VND = 3_000_000;
@@ -251,7 +258,50 @@ export function createApp(options: AppOptions = {}) {
     options.uploadsDir ?? path.resolve(process.cwd(), "uploads");
   fs.mkdirSync(uploadsDir, { recursive: true });
 
-  app.use(cors());
+  const allowedOrigins = parseAllowedOrigins(process.env.CORS_ORIGIN);
+  const isProd = process.env.NODE_ENV === "production";
+  const authLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: options.rateLimitMaxAuth ?? 60,
+    keyPrefix: "auth",
+    message: "Quá nhiều lần đăng nhập/đăng ký. Vui lòng thử lại sau ít phút.",
+  });
+  const writeLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: options.rateLimitMaxWrite ?? 120,
+    keyPrefix: "write",
+    message: "Bạn gửi quá nhiều yêu cầu liên tiếp. Vui lòng thử lại sau giây lát.",
+  });
+
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+  app.use(securityHeadersMiddleware);
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        // Allow server-to-server / curl / same-origin requests without Origin header
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        const normalized = origin.replace(/\/$/, "");
+        if (!isProd && allowedOrigins.length === 0) {
+          callback(null, true);
+          return;
+        }
+        if (
+          allowedOrigins.includes("*") ||
+          allowedOrigins.includes(normalized) ||
+          (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized))
+        ) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
+      credentials: true,
+    }),
+  );
   app.use(
     "/uploads",
     express.static(uploadsDir, {
@@ -273,9 +323,32 @@ export function createApp(options: AppOptions = {}) {
     res.json({
       status: "ok",
       service: "akari-yokocho-autoparts-api",
+      version: "0.15.0",
       storageDriver: repo.driverName,
+      uptimeSec: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });
+  });
+
+  app.get("/api/ready", async (_req, res) => {
+    const started = Date.now();
+    try {
+      const products = await repo.listProducts();
+      res.json({
+        status: "ready",
+        service: "akari-yokocho-autoparts-api",
+        storageDriver: repo.driverName,
+        dbLatencyMs: Date.now() - started,
+        catalogCount: products.length,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(503).json({
+        status: "degraded",
+        storageDriver: repo.driverName,
+        error: err instanceof Error ? err.message : "Database unavailable",
+      });
+    }
   });
 
   app.get("/api/fitments", async (_req, res, next) => {
@@ -376,7 +449,7 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
-  app.post("/api/orders", async (req, res, next) => {
+  app.post("/api/orders", writeLimiter, async (req, res, next) => {
     try {
       const body = req.body as Record<string, unknown>;
       const customerName =
@@ -576,7 +649,7 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
-  app.post("/api/bookings", async (req, res, next) => {
+  app.post("/api/bookings", writeLimiter, async (req, res, next) => {
     try {
       const body = req.body as Record<string, unknown>;
       const customerName =
@@ -701,7 +774,7 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
-  app.post("/api/reviews", async (req, res, next) => {
+  app.post("/api/reviews", writeLimiter, async (req, res, next) => {
     try {
       const body = req.body as Record<string, unknown>;
       const productIdInput =
@@ -840,7 +913,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   // --- Admin Auth Endpoints (Issue #2) ---
-  app.post("/api/auth/login", async (req, res, next) => {
+  app.post("/api/auth/login", authLimiter, async (req, res, next) => {
     try {
       const body = req.body as Record<string, unknown>;
       const username = typeof body.username === "string" ? body.username.trim() : "";
@@ -886,7 +959,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   // --- Customer Auth, Profile, My Garage & Order History (v9) ---
-  app.post("/api/customer/register", async (req, res, next) => {
+  app.post("/api/customer/register", authLimiter, async (req, res, next) => {
     try {
       const body = req.body as Record<string, unknown>;
       const fullName =
@@ -982,7 +1055,7 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
-  app.post("/api/customer/login", async (req, res, next) => {
+  app.post("/api/customer/login", authLimiter, async (req, res, next) => {
     try {
       const body = req.body as Record<string, unknown>;
       const rawIdentifier =
