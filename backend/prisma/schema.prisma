@@ -206,3 +206,27 @@ model SavedBuild {
   @@index([createdAt])
 }
 
+model WarrantyClaim {
+  id              String   @id @default(cuid())
+  claimCode       String   @unique
+  orderCode       String
+  productId       String
+  productNameVi   String
+  customerId      String?
+  customerName    String
+  phone           String
+  vehicleInfo     String
+  issueType       String
+  description     String
+  photoUrl        String?
+  preferredBranch String?
+  status          String   @default("received")
+  adminResponse   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([orderCode])
+  @@index([phone])
+  @@index([status, createdAt])
+}
+

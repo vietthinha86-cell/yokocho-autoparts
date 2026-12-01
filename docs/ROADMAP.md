@@ -61,6 +61,7 @@ Dự án được chia thành **4 Phase** rõ ràng để bạn có thể phát 
 - [x] **Phase 3.5 — Bán Hàng Thực Chiến:** Mã Giảm Giá / Voucher (`Voucher` PostgreSQL + áp mã 1 chạm trong Giỏ hàng + trừ tiền thực tế trên Server & VietQR + CRUD tại `/admin`) và Đặt Lịch Lắp Đặt Tại Xưởng (`InstallationBooking`, kiểm tra khoang trống thời gian thực tối đa 2 xe/khung giờ, ca 19:00 test đèn đêm, quản lý tại `/tai-khoan` & `/admin`)
 - [x] **Phase 3.6 — Admin Pro & Vận Hành:** Tab Báo Cáo & Biểu Đồ doanh thu/danh mục/top phụ tùng (`GET /api/admin/analytics`), Xuất Excel `.CSV` chuẩn UTF-8 BOM (`GET /api/admin/orders/export.csv`), Upload ảnh phụ tùng trực tiếp từ máy (`POST /api/admin/media/upload`), và Hóa Đơn + Phiếu Bảo Hành Điện Tử in PDF (`InvoiceWarrantyModal`) tại `/admin` & `/tai-khoan`
 - [x] **Phase 3.7 — Bộ Phối Cấu Hình Xe Đêm (`/build-xe`):** Bảng `SavedBuild` (`0005_saved_builds`), sơ đồ xe JDM SVG đổi tia sáng trực tiếp theo nhiệt màu Kelvin 4 khe, kiểm tra giắc zin + tải điện 12V + quang thông Lumen, tự phối 1 chạm theo gu chạy đêm, giảm giá Combo 5%–10%, thêm cả bộ vào Giỏ hàng và lưu/chia sẻ link cấu hình `BLD-XXXXXX` (`/api/builds/*`)
+- [x] **Phase 3.8 — Cổng Bảo Hành Điện Tử 1-Đổi-1 (`/bao-hanh`):** Bảng `WarrantyClaim` (`0006_warranty_claims`), tra cứu công khai theo SĐT / mã đơn `YKC-...` / mã phiếu `WR-...`, tự tính số ngày bảo hành còn lại + in lại Phiếu Bảo Hành PDF, gửi yêu cầu đổi 1-1 / canh Laser kèm ảnh nén & xác thực SĐT, và tab **Bảo Hành** phản hồi kỹ thuật viên trong `/admin`
 
 ---
 

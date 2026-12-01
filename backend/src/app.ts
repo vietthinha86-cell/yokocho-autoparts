@@ -60,6 +60,9 @@ import type {
   VehicleFitment,
   VoucherDiscountType,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyClaimStatus,
+  WarrantyIssueType,
 } from "./types.ts";
 
 export interface AppOptions {
@@ -141,6 +144,60 @@ const BRANCH_LABELS_VI: Record<GarageBranchId, string> = {
 };
 
 const VALID_BUILD_SLOTS: BuildSlotKey[] = ["headlight", "fog", "rear", "night_jdm"];
+const VALID_WARRANTY_ISSUES: WarrantyIssueType[] = [
+  "led_dim_dead",
+  "condensation_ip68",
+  "fan_noise",
+  "canbus_error",
+  "beam_realign",
+];
+const VALID_WARRANTY_STATUSES: WarrantyClaimStatus[] = [
+  "received",
+  "inspecting",
+  "replacing",
+  "resolved",
+  "rejected",
+];
+
+function generateWarrantyClaimCode(): string {
+  const randomPart = crypto.randomBytes(2).toString("hex").toUpperCase();
+  const timePart = Date.now().toString().slice(-4);
+  return `WR-${timePart}-${randomPart}`;
+}
+
+function buildWarrantyOrderSummary(
+  order: OrderRecord,
+  catalog: AutoPartProduct[],
+) {
+  const purchasedAt = new Date(order.createdAt);
+  const nowMs = Date.now();
+  const warrantyItems = order.items.map((item) => {
+    const matched = catalog.find((p) => p.id === item.productId);
+    const warrantyMonths = matched?.specs.warrantyMonths ?? 24;
+    const expiresDate = new Date(purchasedAt);
+    expiresDate.setMonth(expiresDate.getMonth() + warrantyMonths);
+    const totalMs = Math.max(1, expiresDate.getTime() - purchasedAt.getTime());
+    const remainingMs = Math.max(0, expiresDate.getTime() - nowMs);
+    const daysRemaining = Math.ceil(remainingMs / (1000 * 60 * 60 * 24));
+    const warrantyProgressPct = Math.min(
+      100,
+      Math.max(0, Math.round((remainingMs / totalMs) * 100)),
+    );
+    return {
+      ...item,
+      warrantyMonths,
+      expiresAt: expiresDate.toISOString(),
+      daysRemaining,
+      warrantyActive: daysRemaining > 0,
+      warrantyProgressPct,
+    };
+  });
+
+  return {
+    order,
+    items: warrantyItems,
+  };
+}
 
 function generateBuildShareCode(): string {
   const randomPart = crypto.randomBytes(3).toString("hex").toUpperCase();
@@ -614,6 +671,153 @@ export function createApp(options: AppOptions = {}) {
         item: { ...found, viewCount: found.viewCount + 1 },
         evaluation,
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // --- Electronic Warranty Lookup & 1-to-1 Exchange Claims (/bao-hanh, v17) ---
+  app.get("/api/warranty/lookup", async (req, res, next) => {
+    try {
+      const rawQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
+      if (rawQuery.length < 4) {
+        res.status(400).json({
+          error: "Vui lòng nhập Số điện thoại, Mã đơn (YKC-...) hoặc Mã phiếu bảo hành (WR-...).",
+        });
+        return;
+      }
+
+      const upper = rawQuery.toUpperCase();
+      const phoneNorm = normalizePhone(rawQuery);
+      const [catalog, allOrders] = await Promise.all([
+        repo.listProducts(),
+        repo.listOrders(500),
+      ]);
+
+      let matchedOrders: OrderRecord[] = [];
+      let matchedClaims: WarrantyClaimRecord[] = [];
+
+      if (upper.startsWith("WR-")) {
+        const claim = await repo.findWarrantyClaimByCode(upper);
+        if (claim) {
+          matchedClaims = [claim];
+          const ord = await repo.findOrderByCode(claim.orderCode);
+          if (ord) matchedOrders = [ord];
+        }
+      } else if (upper.startsWith("YKC-")) {
+        const ord = await repo.findOrderByCode(upper);
+        if (ord) {
+          matchedOrders = [ord];
+          matchedClaims = await repo.listWarrantyClaims({ orderCode: ord.orderCode });
+        }
+      } else if (phoneNorm.length >= 9) {
+        matchedOrders = allOrders.filter(
+          (o) => normalizePhone(o.phone) === phoneNorm,
+        );
+        matchedClaims = await repo.listWarrantyClaims({ phone: phoneNorm });
+      } else {
+        const ord = await repo.findOrderByCode(upper);
+        if (ord) {
+          matchedOrders = [ord];
+          matchedClaims = await repo.listWarrantyClaims({ orderCode: ord.orderCode });
+        }
+      }
+
+      res.json({
+        query: rawQuery,
+        orders: matchedOrders.map((o) => buildWarrantyOrderSummary(o, catalog)),
+        claims: matchedClaims,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/warranty/claims", writeLimiter, async (req, res, next) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const orderCode =
+        typeof body.orderCode === "string" ? body.orderCode.trim().toUpperCase() : "";
+      const phoneInput = typeof body.phone === "string" ? normalizePhone(body.phone) : "";
+      const productId =
+        typeof body.productId === "string" ? body.productId.trim() : "";
+      const issueType =
+        typeof body.issueType === "string" ? body.issueType.trim() : "";
+      const description =
+        typeof body.description === "string" ? body.description.trim().slice(0, 800) : "";
+      const preferredBranchRaw =
+        typeof body.preferredBranch === "string" ? body.preferredBranch.trim() : undefined;
+      const preferredBranch =
+        preferredBranchRaw && VALID_BRANCHES.includes(preferredBranchRaw as GarageBranchId)
+          ? (preferredBranchRaw as GarageBranchId)
+          : undefined;
+
+      if (!orderCode || phoneInput.length < 9 || !productId || description.length < 8) {
+        res.status(400).json({
+          error:
+            "Vui lòng điền đầy đủ Mã đơn, SĐT đặt hàng, phụ tùng cần bảo hành và mô tả tình trạng (≥ 8 ký tự).",
+        });
+        return;
+      }
+      if (!VALID_WARRANTY_ISSUES.includes(issueType as WarrantyIssueType)) {
+        res.status(400).json({ error: "Loại yêu cầu bảo hành không hợp lệ." });
+        return;
+      }
+
+      const order = await repo.findOrderByCode(orderCode);
+      if (!order) {
+        res.status(404).json({ error: `Không tìm thấy đơn hàng ${orderCode}.` });
+        return;
+      }
+      if (normalizePhone(order.phone) !== phoneInput) {
+        res.status(403).json({
+          error: "Số điện thoại không khớp với đơn hàng này. Vui lòng kiểm tra lại SĐT mua hàng.",
+        });
+        return;
+      }
+
+      const orderItem = order.items.find((i) => i.productId === productId);
+      if (!orderItem) {
+        res.status(400).json({
+          error: "Phụ tùng được chọn không thuộc đơn hàng này.",
+        });
+        return;
+      }
+
+      const hasInvalidPhoto =
+        typeof body.photoUrl === "string" &&
+        body.photoUrl.trim().length > 0 &&
+        !sanitizeReviewPhotoUrl(body.photoUrl);
+      if (hasInvalidPhoto) {
+        res.status(400).json({
+          error: "Ảnh hiện trạng phải là JPEG/PNG/WebP hợp lệ (dưới 500KB).",
+        });
+        return;
+      }
+
+      const optionalCustomer = extractOptionalCustomer(req, options.jwtSecret);
+      const now = new Date().toISOString();
+      const claim: WarrantyClaimRecord = {
+        id: `wr-${crypto.randomUUID().slice(0, 8)}`,
+        claimCode: generateWarrantyClaimCode(),
+        orderCode: order.orderCode,
+        productId: orderItem.productId,
+        productNameVi: orderItem.nameVi,
+        customerId: optionalCustomer?.sub ?? order.customerId,
+        customerName: order.customerName,
+        phone: normalizePhone(order.phone),
+        vehicleInfo: order.vehicleInfo,
+        issueType: issueType as WarrantyIssueType,
+        description,
+        photoUrl: sanitizeReviewPhotoUrl(body.photoUrl),
+        preferredBranch,
+        status: "received",
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const created = await repo.createWarrantyClaim(claim);
+      res.status(201).json({ item: created });
     } catch (err) {
       next(err);
     }
@@ -1553,6 +1757,7 @@ export function createApp(options: AppOptions = {}) {
         totalCustomers,
         allVouchers,
         allBookings,
+        allWarrantyClaims,
       ] = await Promise.all([
         repo.listProducts(),
         repo.listOrders(100),
@@ -1561,6 +1766,7 @@ export function createApp(options: AppOptions = {}) {
         repo.countCustomers(),
         repo.listVouchers(),
         repo.listBookings({ status: "all" }),
+        repo.listWarrantyClaims({ status: "all" }),
       ]);
 
       const totalRevenueVnd = orders.reduce((sum, o) => sum + o.totalVnd, 0);
@@ -1573,6 +1779,9 @@ export function createApp(options: AppOptions = {}) {
       const approvedReviews = allReviews.filter((r) => r.status === "approved").length;
       const activeVouchers = allVouchers.filter((v) => v.active).length;
       const pendingBookings = allBookings.filter((b) => b.status === "pending").length;
+      const openWarrantyClaims = allWarrantyClaims.filter(
+        (c) => c.status === "received" || c.status === "inspecting" || c.status === "replacing",
+      ).length;
 
       res.json({
         storageDriver: repo.driverName,
@@ -1589,6 +1798,7 @@ export function createApp(options: AppOptions = {}) {
           activeVouchers,
           pendingBookings,
           totalBookings: allBookings.length,
+          openWarrantyClaims,
         },
         recentNotifications: notifier.history.slice(0, 10),
         recentInventoryLogs: inventoryLogs,
@@ -2360,6 +2570,68 @@ export function createApp(options: AppOptions = {}) {
         );
         if (!updated) {
           res.status(404).json({ error: "Không tìm thấy lịch hẹn lắp đặt." });
+          return;
+        }
+        res.json({ item: updated });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  // --- Admin Warranty Claims Desk (v17) ---
+  app.get("/api/admin/warranty-claims", requireAdmin, async (req, res, next) => {
+    try {
+      const rawStatus =
+        typeof req.query.status === "string" ? req.query.status.trim() : "all";
+      const all = await repo.listWarrantyClaims({ status: "all" });
+      const items = VALID_WARRANTY_STATUSES.includes(rawStatus as WarrantyClaimStatus)
+        ? all.filter((c) => c.status === rawStatus)
+        : all;
+      res.json({
+        items,
+        counts: {
+          all: all.length,
+          received: all.filter((c) => c.status === "received").length,
+          inspecting: all.filter((c) => c.status === "inspecting").length,
+          replacing: all.filter((c) => c.status === "replacing").length,
+          resolved: all.filter((c) => c.status === "resolved").length,
+          rejected: all.filter((c) => c.status === "rejected").length,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.patch(
+    "/api/admin/warranty-claims/:claimCode",
+    requireAdmin,
+    async (req, res, next) => {
+      try {
+        const body = req.body as Record<string, unknown>;
+        const nextStatus =
+          typeof body.status === "string" && body.status.trim()
+            ? body.status.trim()
+            : undefined;
+        if (
+          nextStatus &&
+          !VALID_WARRANTY_STATUSES.includes(nextStatus as WarrantyClaimStatus)
+        ) {
+          res.status(400).json({ error: "Trạng thái phiếu bảo hành không hợp lệ." });
+          return;
+        }
+        const adminResponse =
+          typeof body.adminResponse === "string"
+            ? body.adminResponse.trim().slice(0, 500)
+            : undefined;
+
+        const updated = await repo.updateWarrantyClaim(readParam(req.params.claimCode), {
+          status: nextStatus as WarrantyClaimStatus | undefined,
+          adminResponse,
+        });
+        if (!updated) {
+          res.status(404).json({ error: "Không tìm thấy phiếu bảo hành." });
           return;
         }
         res.json({ item: updated });

@@ -88,6 +88,9 @@ export function Navbar({ cartCount, apiConnected, onOpenCart, onOpenAi }: Navbar
           <a href="#booking" className="transition-colors hover:text-amber-300">
             Đặt Lịch Xưởng
           </a>
+          <Link href="/bao-hanh" className="transition-colors hover:text-emerald-300">
+            Bảo Hành
+          </Link>
           <a href="#order-lookup" className="transition-colors hover:text-[#ff4d5e]">
             Tra Đơn Hàng
           </a>

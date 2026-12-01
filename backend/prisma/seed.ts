@@ -10,6 +10,7 @@ import {
   DEFAULT_PRODUCT_REVIEWS,
   DEFAULT_SAVED_BUILDS,
   DEFAULT_VOUCHERS,
+  DEFAULT_WARRANTY_CLAIMS,
   VEHICLE_COMBOS,
   VEHICLE_FITMENTS,
 } from "../src/data/catalog.ts";
@@ -408,10 +409,35 @@ export async function seedDatabase(externalPrisma?: PrismaClient): Promise<void>
     });
   }
 
+  for (const wc of DEFAULT_WARRANTY_CLAIMS) {
+    await prisma.warrantyClaim.upsert({
+      where: { claimCode: wc.claimCode },
+      update: {},
+      create: {
+        id: wc.id,
+        claimCode: wc.claimCode,
+        orderCode: wc.orderCode,
+        productId: wc.productId,
+        productNameVi: wc.productNameVi,
+        customerId: wc.customerId ?? null,
+        customerName: wc.customerName,
+        phone: wc.phone,
+        vehicleInfo: wc.vehicleInfo,
+        issueType: wc.issueType,
+        description: wc.description,
+        photoUrl: wc.photoUrl ?? null,
+        preferredBranch: wc.preferredBranch ?? null,
+        status: wc.status,
+        adminResponse: wc.adminResponse ?? null,
+        createdAt: new Date(wc.createdAt),
+      },
+    });
+  }
+
   await syncRuntimeJsonSnapshot(prisma);
 
   console.log(
-    `==> Seeded ${AUTO_PARTS_CATALOG.length} products, ${VEHICLE_FITMENTS.length} fitments, ${VEHICLE_COMBOS.length} combos, ${DEFAULT_PRODUCT_REVIEWS.length} reviews, ${DEFAULT_VOUCHERS.length} vouchers, ${DEFAULT_INSTALLATION_BOOKINGS.length} bookings, ${DEFAULT_SAVED_BUILDS.length} saved builds, demo customer, and admin '${adminUsername}'.`,
+    `==> Seeded ${AUTO_PARTS_CATALOG.length} products, ${VEHICLE_FITMENTS.length} fitments, ${VEHICLE_COMBOS.length} combos, ${DEFAULT_PRODUCT_REVIEWS.length} reviews, ${DEFAULT_VOUCHERS.length} vouchers, ${DEFAULT_INSTALLATION_BOOKINGS.length} bookings, ${DEFAULT_SAVED_BUILDS.length} saved builds, ${DEFAULT_WARRANTY_CLAIMS.length} warranty claims, demo customer, and admin '${adminUsername}'.`,
   );
 
   if (!externalPrisma) {

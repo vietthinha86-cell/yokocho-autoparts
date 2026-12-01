@@ -232,3 +232,37 @@ export interface SavedBuildRecord {
   viewCount: number;
   createdAt: string;
 }
+
+export type WarrantyIssueType =
+  | "led_dim_dead"
+  | "condensation_ip68"
+  | "fan_noise"
+  | "canbus_error"
+  | "beam_realign";
+
+export type WarrantyClaimStatus =
+  | "received"
+  | "inspecting"
+  | "replacing"
+  | "resolved"
+  | "rejected";
+
+export interface WarrantyClaimRecord {
+  id: string;
+  claimCode: string;
+  orderCode: string;
+  productId: string;
+  productNameVi: string;
+  customerId?: string;
+  customerName: string;
+  phone: string;
+  vehicleInfo: string;
+  issueType: WarrantyIssueType;
+  description: string;
+  photoUrl?: string;
+  preferredBranch?: GarageBranchId;
+  status: WarrantyClaimStatus;
+  adminResponse?: string;
+  createdAt: string;
+  updatedAt: string;
+}

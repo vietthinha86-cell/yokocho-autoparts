@@ -136,6 +136,7 @@ export interface AdminOverviewResponse {
     activeVouchers?: number;
     pendingBookings?: number;
     totalBookings?: number;
+    openWarrantyClaims?: number;
   };
   recentNotifications: Array<{
     channel: string;
@@ -428,4 +429,67 @@ export interface BuildEvaluationResult {
     watts: number;
     lumens: number;
   }>;
+}
+
+export type WarrantyIssueType =
+  | "led_dim_dead"
+  | "condensation_ip68"
+  | "fan_noise"
+  | "canbus_error"
+  | "beam_realign";
+
+export type WarrantyClaimStatus =
+  | "received"
+  | "inspecting"
+  | "replacing"
+  | "resolved"
+  | "rejected";
+
+export interface WarrantyClaimRecord {
+  id: string;
+  claimCode: string;
+  orderCode: string;
+  productId: string;
+  productNameVi: string;
+  customerId?: string;
+  customerName: string;
+  phone: string;
+  vehicleInfo: string;
+  issueType: WarrantyIssueType;
+  description: string;
+  photoUrl?: string;
+  preferredBranch?: GarageBranchId;
+  status: WarrantyClaimStatus;
+  adminResponse?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WarrantyItemStatus extends OrderItemRecord {
+  warrantyMonths: number;
+  expiresAt: string;
+  daysRemaining: number;
+  warrantyActive: boolean;
+  warrantyProgressPct: number;
+}
+
+export interface WarrantyLookupResponse {
+  query: string;
+  orders: Array<{
+    order: OrderRecord;
+    items: WarrantyItemStatus[];
+  }>;
+  claims: WarrantyClaimRecord[];
+}
+
+export interface AdminWarrantyClaimsResponse {
+  items: WarrantyClaimRecord[];
+  counts: {
+    all: number;
+    received: number;
+    inspecting: number;
+    replacing: number;
+    resolved: number;
+    rejected: number;
+  };
 }

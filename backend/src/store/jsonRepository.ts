@@ -11,6 +11,7 @@ import {
   DEFAULT_PRODUCT_REVIEWS,
   DEFAULT_SAVED_BUILDS,
   DEFAULT_VOUCHERS,
+  DEFAULT_WARRANTY_CLAIMS,
   VEHICLE_COMBOS,
   VEHICLE_FITMENTS,
 } from "../data/catalog.ts";
@@ -30,6 +31,8 @@ import type {
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyClaimStatus,
 } from "../types.ts";
 import {
   toPublicCustomer,
@@ -50,6 +53,7 @@ interface JsonStoreState {
   vouchers: VoucherRecord[];
   bookings: InstallationBookingRecord[];
   savedBuilds: SavedBuildRecord[];
+  warrantyClaims: WarrantyClaimRecord[];
 }
 
 export class JsonRepository implements GarageRepository {
@@ -106,6 +110,7 @@ export class JsonRepository implements GarageRepository {
       vouchers: DEFAULT_VOUCHERS.map((v) => ({ ...v })),
       bookings: DEFAULT_INSTALLATION_BOOKINGS.map((b) => ({ ...b })),
       savedBuilds: DEFAULT_SAVED_BUILDS.map((b) => ({ ...b, slots: { ...b.slots } })),
+      warrantyClaims: DEFAULT_WARRANTY_CLAIMS.map((c) => ({ ...c })),
     };
 
     if (!fs.existsSync(this.filePath)) {
@@ -152,6 +157,9 @@ export class JsonRepository implements GarageRepository {
           savedBuilds: Array.isArray(obj.savedBuilds)
             ? obj.savedBuilds
             : baseState.savedBuilds,
+          warrantyClaims: Array.isArray(obj.warrantyClaims)
+            ? obj.warrantyClaims
+            : baseState.warrantyClaims,
         };
       }
       return baseState;
@@ -646,6 +654,64 @@ export class JsonRepository implements GarageRepository {
       viewCount: this.state.savedBuilds[idx].viewCount + 1,
     };
     this.save();
+  }
+
+  async listWarrantyClaims(
+    filter: {
+      orderCode?: string;
+      phone?: string;
+      status?: WarrantyClaimStatus | "all";
+    } = {},
+  ): Promise<WarrantyClaimRecord[]> {
+    const orderNorm = filter.orderCode?.trim().toUpperCase();
+    const phoneNorm = filter.phone ? normalizePhone(filter.phone) : "";
+    return this.state.warrantyClaims
+      .filter((c) => {
+        if (orderNorm && c.orderCode.toUpperCase() !== orderNorm) return false;
+        if (phoneNorm && normalizePhone(c.phone) !== phoneNorm) return false;
+        if (filter.status && filter.status !== "all" && c.status !== filter.status) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  }
+
+  async findWarrantyClaimByCode(claimCode: string): Promise<WarrantyClaimRecord | null> {
+    const normalized = claimCode.trim().toUpperCase();
+    return (
+      this.state.warrantyClaims.find((c) => c.claimCode.toUpperCase() === normalized) ??
+      null
+    );
+  }
+
+  async createWarrantyClaim(claim: WarrantyClaimRecord): Promise<WarrantyClaimRecord> {
+    this.state.warrantyClaims.unshift(claim);
+    this.save();
+    return claim;
+  }
+
+  async updateWarrantyClaim(
+    claimCode: string,
+    patch: { status?: WarrantyClaimStatus; adminResponse?: string },
+  ): Promise<WarrantyClaimRecord | null> {
+    const normalized = claimCode.trim().toUpperCase();
+    const idx = this.state.warrantyClaims.findIndex(
+      (c) => c.claimCode.toUpperCase() === normalized,
+    );
+    if (idx === -1) return null;
+    const updated: WarrantyClaimRecord = {
+      ...this.state.warrantyClaims[idx],
+      status: patch.status ?? this.state.warrantyClaims[idx].status,
+      adminResponse:
+        patch.adminResponse !== undefined
+          ? patch.adminResponse
+          : this.state.warrantyClaims[idx].adminResponse,
+      updatedAt: new Date().toISOString(),
+    };
+    this.state.warrantyClaims[idx] = updated;
+    this.save();
+    return updated;
   }
 }
 

@@ -8,6 +8,7 @@ import type {
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
+  WarrantyClaimRecord,
 } from "../types.ts";
 
 export const VEHICLE_FITMENTS: VehicleFitment[] = [
@@ -618,5 +619,28 @@ export const DEFAULT_SAVED_BUILDS: SavedBuildRecord[] = [
     totalLumens: 13600,
     viewCount: 12,
     createdAt: "2026-11-26T10:20:00.000Z",
+  },
+];
+
+export const DEFAULT_WARRANTY_CLAIMS: WarrantyClaimRecord[] = [
+  {
+    id: "wr-seed-01",
+    claimCode: "WR-DEMO-01",
+    orderCode: "YKC-DEMO-01",
+    productId: "akari-biled-yami-v9",
+    productNameVi: "Cụm Bi-LED Yami-R V9 Tokyo Night (65W Laser)",
+    customerId: "cust-demo-minhquan",
+    customerName: "Minh Quân",
+    phone: "0909888777",
+    vehicleInfo: "Honda Civic RS Turbo 2023",
+    issueType: "beam_realign",
+    description:
+      "Sau 1 tháng đi cao tốc mình muốn ghé xưởng canh hạ mặt cắt Cos bên trái xuống 1 chút cho êm mắt xe đối diện.",
+    preferredBranch: "hcm_q7",
+    status: "inspecting",
+    adminResponse:
+      "Xưởng Q.7 đã tiếp nhận miễn phí canh tiêu cự Laser 25m cho anh Quân — anh ghé ca 19:00 bất kỳ ngày nào trong tuần nhé!",
+    createdAt: "2026-11-28T09:15:00.000Z",
+    updatedAt: "2026-11-28T10:00:00.000Z",
   },
 ];

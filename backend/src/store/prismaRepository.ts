@@ -23,6 +23,9 @@ import type {
   VehicleFitment,
   VoucherDiscountType,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyClaimStatus,
+  WarrantyIssueType,
 } from "../types.ts";
 import {
   toPublicCustomer,
@@ -38,6 +41,31 @@ type PrismaCustomerRow = Awaited<ReturnType<PrismaClient["customerUser"]["findMa
 type PrismaVoucherRow = Awaited<ReturnType<PrismaClient["voucher"]["findMany"]>>[number];
 type PrismaBookingRow = Awaited<ReturnType<PrismaClient["installationBooking"]["findMany"]>>[number];
 type PrismaSavedBuildRow = Awaited<ReturnType<PrismaClient["savedBuild"]["findMany"]>>[number];
+type PrismaWarrantyClaimRow = Awaited<
+  ReturnType<PrismaClient["warrantyClaim"]["findMany"]>
+>[number];
+
+function mapWarrantyClaim(row: PrismaWarrantyClaimRow): WarrantyClaimRecord {
+  return {
+    id: row.id,
+    claimCode: row.claimCode,
+    orderCode: row.orderCode,
+    productId: row.productId,
+    productNameVi: row.productNameVi,
+    customerId: row.customerId ?? undefined,
+    customerName: row.customerName,
+    phone: row.phone,
+    vehicleInfo: row.vehicleInfo,
+    issueType: row.issueType as WarrantyIssueType,
+    description: row.description,
+    photoUrl: row.photoUrl ?? undefined,
+    preferredBranch: (row.preferredBranch as GarageBranchId | null) ?? undefined,
+    status: row.status as WarrantyClaimStatus,
+    adminResponse: row.adminResponse ?? undefined,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
 
 function mapSavedBuild(row: PrismaSavedBuildRow): SavedBuildRecord {
   const slots =
@@ -885,6 +913,80 @@ export class PrismaRepository implements GarageRepository {
       where: { shareCode: existing.shareCode },
       data: { viewCount: { increment: 1 } },
     });
+  }
+
+  async listWarrantyClaims(
+    filter: {
+      orderCode?: string;
+      phone?: string;
+      status?: WarrantyClaimStatus | "all";
+    } = {},
+  ): Promise<WarrantyClaimRecord[]> {
+    const where: Prisma.WarrantyClaimWhereInput = {};
+    if (filter.orderCode) {
+      where.orderCode = { equals: filter.orderCode.trim(), mode: "insensitive" };
+    }
+    if (filter.phone) {
+      where.phone = normalizePhone(filter.phone);
+    }
+    if (filter.status && filter.status !== "all") {
+      where.status = filter.status;
+    }
+    const rows = await this.prisma.warrantyClaim.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 150,
+    });
+    return rows.map(mapWarrantyClaim);
+  }
+
+  async findWarrantyClaimByCode(claimCode: string): Promise<WarrantyClaimRecord | null> {
+    const row = await this.prisma.warrantyClaim.findFirst({
+      where: { claimCode: { equals: claimCode.trim(), mode: "insensitive" } },
+    });
+    return row ? mapWarrantyClaim(row) : null;
+  }
+
+  async createWarrantyClaim(claim: WarrantyClaimRecord): Promise<WarrantyClaimRecord> {
+    const row = await this.prisma.warrantyClaim.create({
+      data: {
+        id: claim.id,
+        claimCode: claim.claimCode.toUpperCase(),
+        orderCode: claim.orderCode.toUpperCase(),
+        productId: claim.productId,
+        productNameVi: claim.productNameVi,
+        customerId: claim.customerId ?? null,
+        customerName: claim.customerName,
+        phone: claim.phone,
+        vehicleInfo: claim.vehicleInfo,
+        issueType: claim.issueType,
+        description: claim.description,
+        photoUrl: claim.photoUrl ?? null,
+        preferredBranch: claim.preferredBranch ?? null,
+        status: claim.status,
+        adminResponse: claim.adminResponse ?? null,
+      },
+    });
+    return mapWarrantyClaim(row);
+  }
+
+  async updateWarrantyClaim(
+    claimCode: string,
+    patch: { status?: WarrantyClaimStatus; adminResponse?: string },
+  ): Promise<WarrantyClaimRecord | null> {
+    const existing = await this.findWarrantyClaimByCode(claimCode);
+    if (!existing) return null;
+    const row = await this.prisma.warrantyClaim.update({
+      where: { claimCode: existing.claimCode },
+      data: {
+        status: patch.status ?? existing.status,
+        adminResponse:
+          patch.adminResponse !== undefined
+            ? patch.adminResponse
+            : existing.adminResponse ?? null,
+      },
+    });
+    return mapWarrantyClaim(row);
   }
 
   async close(): Promise<void> {

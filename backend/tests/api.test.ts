@@ -1049,4 +1049,98 @@ describe("Akari Yokocho AutoParts API", () => {
     const listData = (await listRes.json()) as { items: Array<{ shareCode: string }> };
     assert.ok(listData.items.some((b) => b.shareCode === shared.item.shareCode));
   });
+
+  it("looks up electronic warranty by phone/order, enforces phone verification on claim, and allows admin resolution", async () => {
+    // 1. Lookup demo customer phone 0909888777
+    const lookupRes = await fetch(`${baseUrl}/api/warranty/lookup?q=0909888777`);
+    assert.equal(lookupRes.status, 200);
+    const lookup = (await lookupRes.json()) as {
+      orders: Array<{
+        order: { orderCode: string };
+        items: Array<{ productId: string; warrantyMonths: number; warrantyActive: boolean }>;
+      }>;
+      claims: Array<{ claimCode: string }>;
+    };
+    assert.ok(lookup.orders.some((o) => o.order.orderCode === "YKC-DEMO-01"));
+    assert.ok(lookup.claims.some((c) => c.claimCode === "WR-DEMO-01"));
+    const demoItem = lookup.orders[0].items[0];
+    assert.equal(demoItem.warrantyMonths, 36);
+    assert.equal(demoItem.warrantyActive, true);
+
+    // 2. Reject mismatched phone on warranty claim submission (403)
+    const badPhoneRes = await fetch(`${baseUrl}/api/warranty/claims`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderCode: "YKC-DEMO-01",
+        phone: "0999000111",
+        productId: "akari-biled-yami-v9",
+        issueType: "condensation_ip68",
+        description: "Thử gửi phiếu với SĐT không khớp đơn hàng",
+      }),
+    });
+    assert.equal(badPhoneRes.status, 403);
+
+    // 3. Submit valid 1-to-1 warranty claim
+    const claimRes = await fetch(`${baseUrl}/api/warranty/claims`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderCode: "YKC-DEMO-01",
+        phone: "0909 888 777",
+        productId: "akari-biled-yami-v9",
+        issueType: "fan_noise",
+        description: "Quạt tản nhiệt bên phụ có tiếng rè nhẹ sau khi chạy mưa lớn.",
+        preferredBranch: "hcm_q7",
+      }),
+    });
+    assert.equal(claimRes.status, 201);
+    const createdClaim = (await claimRes.json()) as {
+      item: { claimCode: string; status: string };
+    };
+    assert.match(createdClaim.item.claimCode, /^WR-/);
+    assert.equal(createdClaim.item.status, "received");
+
+    // 4. Admin lists & updates warranty claim status + technician response
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: process.env.ADMIN_USERNAME || "admin",
+        password: process.env.ADMIN_PASSWORD || "yokocho2026",
+      }),
+    });
+    const { token } = (await loginRes.json()) as { token: string };
+
+    const adminListRes = await fetch(`${baseUrl}/api/admin/warranty-claims`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(adminListRes.status, 200);
+    const adminList = (await adminListRes.json()) as {
+      items: Array<{ claimCode: string }>;
+      counts: { received: number };
+    };
+    assert.ok(adminList.items.some((c) => c.claimCode === createdClaim.item.claimCode));
+
+    const patchRes = await fetch(
+      `${baseUrl}/api/admin/warranty-claims/${createdClaim.item.claimCode}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          status: "replacing",
+          adminResponse: "Xưởng đã chuẩn bị cụm Bi-LED Yami V9 mới để đổi 1-1.",
+        }),
+      },
+    );
+    assert.equal(patchRes.status, 200);
+    const patched = (await patchRes.json()) as {
+      item: { status: string; adminResponse: string };
+    };
+    assert.equal(patched.item.status, "replacing");
+    assert.ok(patched.item.adminResponse.includes("đổi 1-1"));
+  });
 });

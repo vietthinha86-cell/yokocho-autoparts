@@ -5,6 +5,7 @@ import type {
   AdminOverviewResponse,
   AdminProfile,
   AdminReviewsResponse,
+  AdminWarrantyClaimsResponse,
   AiAdminDraftResponse,
   AiModePreference,
   AiProviderId,
@@ -17,6 +18,8 @@ import type {
   ReviewStatus,
   VoucherDiscountType,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyClaimStatus,
 } from "@/types/autoparts";
 
 const API_BASE_URL =
@@ -587,5 +590,46 @@ export async function uploadAdminProductImage(
   } catch {
     return { ok: false, error: "Không kết nối được server upload ảnh." };
   }
+}
+
+export async function fetchAdminWarrantyClaims(
+  token: string,
+): Promise<{ ok: boolean; data?: AdminWarrantyClaimsResponse; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/warranty-claims`, {
+      headers: authHeaders(token, false),
+      cache: "no-store",
+    });
+    const data = (await res.json()) as AdminWarrantyClaimsResponse & { error?: string };
+    if (!res.ok || !Array.isArray(data.items)) {
+      return { ok: false, error: data.error ?? "Không tải được danh sách bảo hành." };
+    }
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: "Không kết nối được backend bảo hành." };
+  }
+}
+
+export async function updateAdminWarrantyClaim(
+  token: string,
+  claimCode: string,
+  patch: { status?: WarrantyClaimStatus; adminResponse?: string },
+): Promise<{ ok: boolean; item?: WarrantyClaimRecord; error?: string }> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/admin/warranty-claims/${encodeURIComponent(claimCode)}`,
+    {
+      method: "PATCH",
+      headers: authHeaders(token),
+      body: JSON.stringify(patch),
+    },
+  );
+  const data = (await res.json()) as {
+    item?: WarrantyClaimRecord;
+    error?: string;
+  };
+  if (!res.ok || !data.item) {
+    return { ok: false, error: data.error ?? "Cập nhật phiếu bảo hành thất bại." };
+  }
+  return { ok: true, item: data.item };
 }
 

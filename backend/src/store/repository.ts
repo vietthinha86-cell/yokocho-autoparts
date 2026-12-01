@@ -14,6 +14,8 @@ import type {
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyClaimStatus,
 } from "../types.ts";
 
 export interface StoredAdminAccount extends AdminUserRecord {
@@ -128,6 +130,17 @@ export interface GarageRepository {
   findSavedBuildByCode(shareCode: string): Promise<SavedBuildRecord | null>;
   createSavedBuild(build: SavedBuildRecord): Promise<SavedBuildRecord>;
   incrementSavedBuildViews(shareCode: string): Promise<void>;
+  listWarrantyClaims(filter?: {
+    orderCode?: string;
+    phone?: string;
+    status?: WarrantyClaimStatus | "all";
+  }): Promise<WarrantyClaimRecord[]>;
+  findWarrantyClaimByCode(claimCode: string): Promise<WarrantyClaimRecord | null>;
+  createWarrantyClaim(claim: WarrantyClaimRecord): Promise<WarrantyClaimRecord>;
+  updateWarrantyClaim(
+    claimCode: string,
+    patch: { status?: WarrantyClaimStatus; adminResponse?: string },
+  ): Promise<WarrantyClaimRecord | null>;
   close?(): Promise<void>;
 }
 

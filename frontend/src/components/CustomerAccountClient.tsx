@@ -284,6 +284,17 @@ export function CustomerAccountClient({
           </div>
 
           <div className="flex items-center gap-2 text-xs">
+            <Link
+              href={
+                customer.phone
+                  ? `/bao-hanh?q=${encodeURIComponent(customer.phone)}`
+                  : "/bao-hanh"
+              }
+              className="chamfer-sm inline-flex items-center gap-1 border border-emerald-700/70 bg-emerald-950/40 px-3 py-1.5 font-semibold text-emerald-200 hover:border-emerald-400"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Bảo Hành 1-1</span>
+            </Link>
             <button
               type="button"
               onClick={reloadSession}

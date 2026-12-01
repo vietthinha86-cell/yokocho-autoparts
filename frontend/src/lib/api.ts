@@ -17,6 +17,9 @@ import type {
   VehicleBuildCombo,
   VehicleFitment,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyIssueType,
+  WarrantyLookupResponse,
 } from "@/types/autoparts";
 import { buildOfflineAiFallback } from "./smartSearch";
 
@@ -982,6 +985,69 @@ export async function shareNightBuild(payload: {
     return {
       ok: false,
       error: "Không kết nối được Backend API (localhost:4000) để tạo link chia sẻ.",
+    };
+  }
+}
+
+export async function lookupWarranty(
+  query: string,
+): Promise<{ ok: boolean; data?: WarrantyLookupResponse; error?: string }> {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/api/warranty/lookup?q=${encodeURIComponent(query.trim())}`,
+      { cache: "no-store" },
+    );
+    const data = (await res.json()) as WarrantyLookupResponse & { error?: string };
+    if (!res.ok || !Array.isArray(data.orders)) {
+      return { ok: false, error: data.error ?? "Không tra cứu được thông tin bảo hành." };
+    }
+    return { ok: true, data };
+  } catch {
+    return {
+      ok: false,
+      error: "Chưa kết nối được Backend API (localhost:4000) để tra cứu bảo hành.",
+    };
+  }
+}
+
+export async function submitWarrantyClaim(payload: {
+  orderCode: string;
+  phone: string;
+  productId: string;
+  issueType: WarrantyIssueType;
+  description: string;
+  photoUrl?: string;
+  preferredBranch?: GarageBranchId;
+}): Promise<{ ok: boolean; item?: WarrantyClaimRecord; error?: string }> {
+  try {
+    let token: string | null = null;
+    if (typeof window !== "undefined") {
+      try {
+        token = window.localStorage.getItem("akari_customer_token_v1");
+      } catch {
+        token = null;
+      }
+    }
+    const res = await fetch(`${API_BASE_URL}/api/warranty/claims`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as {
+      item?: WarrantyClaimRecord;
+      error?: string;
+    };
+    if (!res.ok || !data.item) {
+      return { ok: false, error: data.error ?? "Gửi yêu cầu bảo hành thất bại." };
+    }
+    return { ok: true, item: data.item };
+  } catch {
+    return {
+      ok: false,
+      error: "Không kết nối được Backend API (localhost:4000) để gửi phiếu bảo hành.",
     };
   }
 }

@@ -51,6 +51,7 @@ import {
   fetchAdminReviews,
   fetchAdminSession,
   fetchAdminVouchers,
+  fetchAdminWarrantyClaims,
   getStoredAdminToken,
   requestAdminAiDraft,
   saveAdminAiConfig,
@@ -61,6 +62,7 @@ import {
   updateAdminOrderStatus,
   updateAdminProduct,
   updateAdminReviewStatus,
+  updateAdminWarrantyClaim,
   uploadAdminProductImage,
 } from "@/lib/adminApi";
 import type {
@@ -70,6 +72,7 @@ import type {
   AdminOverviewResponse,
   AdminProfile,
   AdminReviewsResponse,
+  AdminWarrantyClaimsResponse,
   AiModePreference,
   AiProviderId,
   AutoPartProduct,
@@ -84,6 +87,8 @@ import type {
   StockStatus,
   VoucherDiscountType,
   VoucherRecord,
+  WarrantyClaimRecord,
+  WarrantyClaimStatus,
 } from "@/types/autoparts";
 import { AdminAnalyticsPanel } from "./AdminAnalyticsPanel";
 import { InvoiceWarrantyModal } from "./InvoiceWarrantyModal";
@@ -92,12 +97,21 @@ type AdminTab =
   | "analytics"
   | "orders"
   | "bookings"
+  | "warranty"
   | "vouchers"
   | "inventory"
   | "create"
   | "logs"
   | "reviews"
   | "ai";
+
+const WARRANTY_STATUS_OPTIONS: Array<{ value: WarrantyClaimStatus; label: string }> = [
+  { value: "received", label: "Đã tiếp nhận" },
+  { value: "inspecting", label: "Đang kiểm tra" },
+  { value: "replacing", label: "Đang đổi 1-1" },
+  { value: "resolved", label: "Đã hoàn tất" },
+  { value: "rejected", label: "Từ chối" },
+];
 
 const BOOKING_STATUS_OPTIONS: Array<{ value: BookingStatus; label: string }> = [
   { value: "pending", label: "Chờ xác nhận" },
@@ -149,6 +163,16 @@ export function AdminDashboardClient() {
     completed: 0,
     cancelled: 0,
   });
+  const [warrantyClaims, setWarrantyClaims] = useState<WarrantyClaimRecord[]>([]);
+  const [warrantyCounts, setWarrantyCounts] = useState<AdminWarrantyClaimsResponse["counts"]>({
+    all: 0,
+    received: 0,
+    inspecting: 0,
+    replacing: 0,
+    resolved: 0,
+    rejected: 0,
+  });
+  const [warrantyReplyDrafts, setWarrantyReplyDrafts] = useState<Record<string, string>>({});
   const [newVoucherCode, setNewVoucherCode] = useState("");
   const [newVoucherTitle, setNewVoucherTitle] = useState("");
   const [newVoucherType, setNewVoucherType] = useState<VoucherDiscountType>("fixed");
@@ -239,13 +263,14 @@ export function AdminDashboardClient() {
 
   const refreshData = useCallback(
     async (activeToken: string) => {
-      const [res, aiRes, revRes, vchRes, bkRes, anRes] = await Promise.all([
+      const [res, aiRes, revRes, vchRes, bkRes, anRes, wrRes] = await Promise.all([
         fetchAdminSession(activeToken),
         fetchAdminAiConfig(activeToken),
         fetchAdminReviews(activeToken, "all"),
         fetchAdminVouchers(activeToken),
         fetchAdminBookings(activeToken),
         fetchAdminAnalytics(activeToken),
+        fetchAdminWarrantyClaims(activeToken),
       ]);
       if (res.unauthorized) {
         clearStoredAdminToken();
@@ -276,6 +301,10 @@ export function AdminDashboardClient() {
       if (anRes.ok && anRes.item) {
         setAnalytics(anRes.item);
       }
+      if (wrRes.ok && wrRes.data) {
+        setWarrantyClaims(wrRes.data.items);
+        setWarrantyCounts(wrRes.data.counts);
+      }
       setLoading(false);
     },
     [applyAiConfigState, router],
@@ -295,7 +324,8 @@ export function AdminDashboardClient() {
       fetchAdminVouchers(stored),
       fetchAdminBookings(stored),
       fetchAdminAnalytics(stored),
-    ]).then(([res, aiRes, revRes, vchRes, bkRes, anRes]) => {
+      fetchAdminWarrantyClaims(stored),
+    ]).then(([res, aiRes, revRes, vchRes, bkRes, anRes, wrRes]) => {
       if (cancelled) return;
       if (res.unauthorized || !res.ok) {
         clearStoredAdminToken();
@@ -325,6 +355,10 @@ export function AdminDashboardClient() {
       }
       if (anRes.ok && anRes.item) {
         setAnalytics(anRes.item);
+      }
+      if (wrRes.ok && wrRes.data) {
+        setWarrantyClaims(wrRes.data.items);
+        setWarrantyCounts(wrRes.data.counts);
       }
       setLoading(false);
     });
@@ -398,6 +432,27 @@ export function AdminDashboardClient() {
     }
     await refreshData(token);
     showToast(`Đã cập nhật lịch ${bookingCode} → ${nextStatus}`);
+  }
+
+  async function handleSaveWarrantyClaim(
+    claim: WarrantyClaimRecord,
+    nextStatus?: WarrantyClaimStatus,
+  ) {
+    if (!token) return;
+    const adminResponse =
+      warrantyReplyDrafts[claim.claimCode] !== undefined
+        ? warrantyReplyDrafts[claim.claimCode]
+        : claim.adminResponse;
+    const res = await updateAdminWarrantyClaim(token, claim.claimCode, {
+      status: nextStatus ?? claim.status,
+      adminResponse,
+    });
+    if (!res.ok) {
+      showToast(res.error ?? "Cập nhật phiếu bảo hành thất bại.");
+      return;
+    }
+    await refreshData(token);
+    showToast(`Đã cập nhật phiếu bảo hành ${claim.claimCode}!`);
   }
 
   async function handleCreateVoucher(e: React.FormEvent) {
@@ -810,6 +865,24 @@ export function AdminDashboardClient() {
 
           <button
             type="button"
+            onClick={() => setActiveTab("warranty")}
+            className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
+              activeTab === "warranty"
+                ? "border-red-400 bg-[#e11d2e] text-white"
+                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Bảo Hành ({warrantyCounts.all})</span>
+            {warrantyCounts.received + warrantyCounts.inspecting > 0 && (
+              <span className="ml-1 rounded-full bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-black text-black">
+                {warrantyCounts.received + warrantyCounts.inspecting} mở
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("vouchers")}
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "vouchers"
@@ -1069,6 +1142,143 @@ export function AdminDashboardClient() {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        )}
+
+        {/* Tab 1.55: Admin Warranty Claims Desk */}
+        {activeTab === "warranty" && (
+          <div className="mt-6 space-y-4">
+            <div className="yokocho-panel chamfer-md flex flex-wrap items-center justify-between gap-3 border border-red-900/50 p-4 text-xs">
+              <div>
+                <p className="font-mono text-[11px] font-bold tracking-widest text-emerald-300 uppercase">
+                  E-WARRANTY DESK // Tiếp Nhận &amp; Xử Lý Bảo Hành 1-Đổi-1
+                </p>
+                <p className="mt-1 text-zinc-300">
+                  Mọi cập nhật trạng thái &amp; phản hồi kỹ thuật viên tại đây sẽ hiển thị ngay lập tức cho khách tại <code className="text-amber-300">/bao-hanh</code>.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+                <span className="border border-amber-600/60 bg-amber-950/50 px-2.5 py-1 text-amber-300">
+                  Tiếp nhận: {warrantyCounts.received}
+                </span>
+                <span className="border border-sky-600/60 bg-sky-950/50 px-2.5 py-1 text-sky-300">
+                  Kiểm tra: {warrantyCounts.inspecting}
+                </span>
+                <span className="border border-red-600/60 bg-red-950/50 px-2.5 py-1 text-red-200">
+                  Đổi 1-1: {warrantyCounts.replacing}
+                </span>
+                <span className="border border-emerald-600/60 bg-emerald-950/50 px-2.5 py-1 text-emerald-300">
+                  Hoàn tất: {warrantyCounts.resolved}
+                </span>
+              </div>
+            </div>
+
+            {warrantyClaims.length === 0 ? (
+              <div className="yokocho-panel chamfer-md p-10 text-center text-xs text-zinc-400">
+                Chưa có phiếu yêu cầu bảo hành nào.
+              </div>
+            ) : (
+              warrantyClaims.map((claim) => {
+                const draftReply =
+                  warrantyReplyDrafts[claim.claimCode] ?? claim.adminResponse ?? "";
+                return (
+                  <div
+                    key={claim.claimCode}
+                    className="yokocho-panel chamfer-md flex flex-col justify-between gap-4 border border-red-900/55 p-5 text-xs lg:flex-row lg:items-start"
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row">
+                      {claim.photoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setReviewZoomUrl(claim.photoUrl!)}
+                          className="relative h-24 w-36 shrink-0 cursor-pointer overflow-hidden border border-red-800/60 bg-black"
+                          title="Phóng to ảnh hiện trạng"
+                        >
+                          <Image
+                            src={claim.photoUrl}
+                            alt={`Ảnh bảo hành ${claim.claimCode}`}
+                            fill
+                            sizes="144px"
+                            unoptimized={!claim.photoUrl.startsWith("/")}
+                            className="object-cover"
+                          />
+                        </button>
+                      )}
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-bold text-amber-300">
+                            {claim.claimCode}
+                          </span>
+                          <span className="border border-red-800/60 bg-red-950/40 px-2 py-0.5 font-mono text-[10px] text-red-200">
+                            Đơn {claim.orderCode}
+                          </span>
+                          {claim.preferredBranch && (
+                            <span className="border border-zinc-700 bg-black/50 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
+                              {BRANCH_SHORT[claim.preferredBranch]}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-zinc-200">
+                          <strong>{claim.customerName}</strong> • {claim.phone} •{" "}
+                          <span className="text-amber-200">{claim.vehicleInfo}</span>
+                        </p>
+                        <p className="font-semibold text-white">
+                          {claim.productNameVi}{" "}
+                          <span className="font-mono text-[10px] text-[#ff4d5e]">
+                            ({claim.issueType})
+                          </span>
+                        </p>
+                        <p className="max-w-2xl leading-relaxed text-zinc-300">
+                          {claim.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex w-full shrink-0 flex-col gap-2 lg:w-72">
+                      <select
+                        value={claim.status}
+                        onChange={(e) =>
+                          handleSaveWarrantyClaim(
+                            claim,
+                            e.target.value as WarrantyClaimStatus,
+                          )
+                        }
+                        aria-label={`Đổi trạng thái phiếu ${claim.claimCode}`}
+                        className="cursor-pointer border border-red-700/70 bg-[#12070b] px-3 py-2 font-mono text-xs font-semibold text-white focus:border-red-400 focus:outline-none"
+                      >
+                        {WARRANTY_STATUS_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <textarea
+                        rows={2}
+                        value={draftReply}
+                        onChange={(e) =>
+                          setWarrantyReplyDrafts((prev) => ({
+                            ...prev,
+                            [claim.claimCode]: e.target.value,
+                          }))
+                        }
+                        placeholder="Nhập phản hồi kỹ thuật viên gửi khách..."
+                        className="w-full border border-red-900/60 bg-[#050204] px-2.5 py-1.5 text-[11px] text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => handleSaveWarrantyClaim(claim)}
+                        className="chamfer-sm inline-flex cursor-pointer items-center justify-center gap-1.5 border border-emerald-500/70 bg-emerald-950/50 py-1.5 font-bold text-emerald-200 hover:bg-emerald-900/60"
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        <span>Lưu Phản Hồi Gửi Khách</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
             )}
           </div>
         )}
