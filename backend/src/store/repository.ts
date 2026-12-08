@@ -9,6 +9,8 @@ import type {
   InventoryLogRecord,
   OrderRecord,
   ProductReviewRecord,
+  RestockAlertRecord,
+  RestockAlertStatus,
   ReviewStatus,
   SavedBuildRecord,
   VehicleBuildCombo,
@@ -75,6 +77,8 @@ export interface GarageRepository {
       shippingAddress?: string | null;
       passwordHash?: string;
       garageVehicles?: CustomerGarageVehicle[];
+      redeemedPoints?: number;
+      wishlistIds?: string[];
     },
   ): Promise<CustomerProfileRecord | null>;
   listInventoryLogs(limit?: number): Promise<InventoryLogRecord[]>;
@@ -141,6 +145,15 @@ export interface GarageRepository {
     claimCode: string,
     patch: { status?: WarrantyClaimStatus; adminResponse?: string },
   ): Promise<WarrantyClaimRecord | null>;
+  listRestockAlerts(filter?: {
+    productId?: string;
+    status?: RestockAlertStatus | "all";
+  }): Promise<RestockAlertRecord[]>;
+  createRestockAlert(alert: RestockAlertRecord): Promise<RestockAlertRecord>;
+  updateRestockAlertStatus(
+    id: string,
+    status: RestockAlertStatus,
+  ): Promise<RestockAlertRecord | null>;
   close?(): Promise<void>;
 }
 

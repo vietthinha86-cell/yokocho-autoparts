@@ -1143,4 +1143,105 @@ describe("Akari Yokocho AutoParts API", () => {
     assert.equal(patched.item.status, "replacing");
     assert.ok(patched.item.adminResponse.includes("đổi 1-1"));
   });
+
+  it("computes loyalty tiers, redeems points into personal usable vouchers, syncs wishlist, and tracks restock alerts", async () => {
+    // 1. Login demo customer (has 5,850,000 VND spent => 117 pts, tier 'tho_dem')
+    const custLogin = await fetch(`${baseUrl}/api/customer/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: "0909888777", password: "yokocho2026" }),
+    });
+    assert.equal(custLogin.status, 200);
+    const { token: custToken } = (await custLogin.json()) as { token: string };
+    const custHeaders = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${custToken}`,
+    };
+
+    const meRes = await fetch(`${baseUrl}/api/customer/me`, { headers: custHeaders });
+    assert.equal(meRes.status, 200);
+    const meData = (await meRes.json()) as {
+      loyalty: { tierId: string; earnedPoints: number; availablePoints: number };
+    };
+    assert.equal(meData.loyalty.tierId, "tho_dem");
+    assert.equal(meData.loyalty.earnedPoints, 117);
+    assert.equal(meData.loyalty.availablePoints, 117);
+
+    // 2. Toggle wishlist sync
+    const wishAdd = await fetch(`${baseUrl}/api/customer/wishlist/toggle`, {
+      method: "POST",
+      headers: custHeaders,
+      body: JSON.stringify({ productId: "kuro-fog-kitsune-f30" }),
+    });
+    assert.equal(wishAdd.status, 200);
+    const wishData = (await wishAdd.json()) as { added: boolean; wishlistIds: string[] };
+    assert.equal(wishData.added, true);
+    assert.ok(wishData.wishlistIds.includes("kuro-fog-kitsune-f30"));
+
+    // 3. Redeem 50 points => real usable personal voucher VIP100-XXXX
+    const redeemRes = await fetch(`${baseUrl}/api/customer/loyalty/redeem`, {
+      method: "POST",
+      headers: custHeaders,
+      body: JSON.stringify({ rewardId: "reward_100k" }),
+    });
+    assert.equal(redeemRes.status, 201);
+    const redeemed = (await redeemRes.json()) as {
+      voucher: { code: string; discountValue: number };
+      loyalty: { availablePoints: number };
+    };
+    assert.match(redeemed.voucher.code, /^VIP100-/);
+    assert.equal(redeemed.voucher.discountValue, 100_000);
+    assert.equal(redeemed.loyalty.availablePoints, 67);
+
+    // Personal VIP voucher is NOT leaked in public promo list, yet validates cleanly!
+    const pubVchRes = await fetch(`${baseUrl}/api/vouchers/public`);
+    const pubVch = (await pubVchRes.json()) as { items: Array<{ code: string }> };
+    assert.ok(!pubVch.items.some((v) => v.code === redeemed.voucher.code));
+
+    const valVip = await fetch(`${baseUrl}/api/vouchers/validate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: redeemed.voucher.code, subtotalVnd: 2_000_000 }),
+    });
+    assert.equal(valVip.status, 200);
+
+    // 4. Public restock alert + admin notification toggle
+    const alertRes = await fetch(`${baseUrl}/api/restock-alerts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productId: "tokyogarage-caliper-4pot",
+        customerName: "Nguyễn Huy",
+        contact: "0933444555",
+        note: "Báo giúp mình khi có hàng về kho HCM",
+      }),
+    });
+    assert.equal(alertRes.status, 201);
+    const createdAlert = (await alertRes.json()) as { item: { id: string; status: string } };
+    assert.equal(createdAlert.item.status, "waiting");
+
+    const adminLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: process.env.ADMIN_USERNAME || "admin",
+        password: process.env.ADMIN_PASSWORD || "yokocho2026",
+      }),
+    });
+    const { token: adminToken } = (await adminLogin.json()) as { token: string };
+    const markRes = await fetch(
+      `${baseUrl}/api/admin/restock-alerts/${createdAlert.item.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ status: "notified" }),
+      },
+    );
+    assert.equal(markRes.status, 200);
+    const marked = (await markRes.json()) as { item: { status: string } };
+    assert.equal(marked.item.status, "notified");
+  });
 });

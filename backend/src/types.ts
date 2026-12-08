@@ -108,6 +108,8 @@ export interface CustomerProfileRecord {
   email?: string;
   shippingAddress?: string;
   garageVehicles: CustomerGarageVehicle[];
+  redeemedPoints?: number;
+  wishlistIds?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -265,4 +267,34 @@ export interface WarrantyClaimRecord {
   adminResponse?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export type LoyaltyTierId = "tan_binh" | "tho_dem" | "hac_dao";
+
+export interface CustomerLoyaltySummary {
+  tierId: LoyaltyTierId;
+  tierNameVi: string;
+  tierJp: string;
+  totalSpentVnd: number;
+  earnedPoints: number;
+  redeemedPoints: number;
+  availablePoints: number;
+  nextTierNameVi?: string;
+  nextTierTargetVnd?: number;
+  progressToNextPct: number;
+  perks: string[];
+}
+
+export type RestockAlertStatus = "waiting" | "notified";
+
+export interface RestockAlertRecord {
+  id: string;
+  productId: string;
+  productNameVi: string;
+  customerId?: string;
+  customerName: string;
+  contact: string;
+  note?: string;
+  status: RestockAlertStatus;
+  createdAt: string;
 }

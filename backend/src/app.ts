@@ -46,6 +46,7 @@ import type {
   BuildSlotKey,
   BuildSlotMap,
   CustomerGarageVehicle,
+  CustomerLoyaltySummary,
   GarageBranchId,
   InstallationBookingRecord,
   InstallationServiceType,
@@ -54,6 +55,8 @@ import type {
   OrderRecord,
   PartCategory,
   ProductReviewRecord,
+  RestockAlertRecord,
+  RestockAlertStatus,
   ReviewStatus,
   SavedBuildRecord,
   StockStatus,
@@ -163,6 +166,100 @@ function generateWarrantyClaimCode(): string {
   const randomPart = crypto.randomBytes(2).toString("hex").toUpperCase();
   const timePart = Date.now().toString().slice(-4);
   return `WR-${timePart}-${randomPart}`;
+}
+
+const LOYALTY_REWARD_PACKS = [
+  {
+    id: "reward_100k",
+    pointsCost: 50,
+    discountVnd: 100_000,
+    minOrderVnd: 1_000_000,
+    prefix: "VIP100",
+    title: "Voucher VIP Đổi Điểm — Giảm 100.000₫",
+  },
+  {
+    id: "reward_250k",
+    pointsCost: 100,
+    discountVnd: 250_000,
+    minOrderVnd: 2_000_000,
+    prefix: "VIP250",
+    title: "Voucher VIP Đổi Điểm — Giảm 250.000₫",
+  },
+  {
+    id: "reward_550k",
+    pointsCost: 200,
+    discountVnd: 550_000,
+    minOrderVnd: 4_000_000,
+    prefix: "VIP550",
+    title: "Voucher VIP Đổi Điểm — Giảm 550.000₫",
+  },
+] as const;
+
+function computeCustomerLoyalty(
+  orders: OrderRecord[],
+  redeemedPoints = 0,
+): CustomerLoyaltySummary {
+  const totalSpentVnd = orders.reduce((sum, o) => sum + o.totalVnd, 0);
+  const earnedPoints = Math.floor(totalSpentVnd / 50_000);
+  const safeRedeemed = Math.max(0, redeemedPoints);
+  const availablePoints = Math.max(0, earnedPoints - safeRedeemed);
+
+  if (totalSpentVnd >= 15_000_000) {
+    return {
+      tierId: "hac_dao",
+      tierNameVi: "Hắc Đạo JDM (VIP)",
+      tierJp: "黒道 VIP",
+      totalSpentVnd,
+      earnedPoints,
+      redeemedPoints: safeRedeemed,
+      availablePoints,
+      progressToNextPct: 100,
+      perks: [
+        "Miễn công căn chỉnh đường cắt Laser 25m trọn đời",
+        "Ưu tiên giữ hàng Đặt Nhật & khoang lắp ca đêm 19:00",
+        "Đổi điểm Akari lấy Voucher giảm thẳng tới 550.000₫",
+      ],
+    };
+  }
+  if (totalSpentVnd >= 5_000_000) {
+    return {
+      tierId: "tho_dem",
+      tierNameVi: "Thợ Đêm",
+      tierJp: "夜職人",
+      totalSpentVnd,
+      earnedPoints,
+      redeemedPoints: safeRedeemed,
+      availablePoints,
+      nextTierNameVi: "Hắc Đạo JDM (VIP)",
+      nextTierTargetVnd: 15_000_000,
+      progressToNextPct: Math.min(
+        100,
+        Math.round(((totalSpentVnd - 5_000_000) / 10_000_000) * 100),
+      ),
+      perks: [
+        "Ưu tiên lịch lắp đặt ca 19:00 test đèn thực tế ngoài trời",
+        "Đổi điểm Akari (1đ / 50K) lấy mã giảm giá cá nhân dùng ngay",
+        "Bảo hành điện tử 1-đổi-1 tự động theo SĐT",
+      ],
+    };
+  }
+  return {
+    tierId: "tan_binh",
+    tierNameVi: "Tân Binh Đêm",
+    tierJp: "夜の新人",
+    totalSpentVnd,
+    earnedPoints,
+    redeemedPoints: safeRedeemed,
+    availablePoints,
+    nextTierNameVi: "Thợ Đêm",
+    nextTierTargetVnd: 5_000_000,
+    progressToNextPct: Math.min(100, Math.round((totalSpentVnd / 5_000_000) * 100)),
+    perks: [
+      "Tích 1 điểm Akari cho mỗi 50.000₫ chi tiêu",
+      "Lưu Gara xe cá nhân tự điền khi đặt hàng & phối đèn",
+      "Bảo hành điện tử 1-đổi-1 theo SĐT không cần hộp giấy",
+    ],
+  };
 }
 
 function buildWarrantyOrderSummary(
@@ -823,6 +920,66 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
+  // --- Restock Alert Public Subscription (v18) ---
+  app.post("/api/restock-alerts", writeLimiter, async (req, res, next) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const productId = typeof body.productId === "string" ? body.productId.trim() : "";
+      const customerName =
+        typeof body.customerName === "string" ? body.customerName.trim().slice(0, 80) : "";
+      const contact =
+        typeof body.contact === "string" ? body.contact.trim().slice(0, 100) : "";
+      const note =
+        typeof body.note === "string" && body.note.trim()
+          ? body.note.trim().slice(0, 220)
+          : undefined;
+
+      if (!productId || !customerName || contact.length < 6) {
+        res.status(400).json({
+          error: "Vui lòng nhập tên và Số điện thoại (Zalo) hoặc Email để nhận báo hàng về.",
+        });
+        return;
+      }
+
+      const product = await repo.findProductBySlugOrId(productId);
+      if (!product) {
+        res.status(404).json({ error: "Không tìm thấy phụ tùng yêu cầu." });
+        return;
+      }
+
+      const existing = await repo.listRestockAlerts({
+        productId: product.id,
+        status: "waiting",
+      });
+      const contactLower = contact.toLowerCase();
+      const duplicate = existing.find((a) => a.contact.toLowerCase() === contactLower);
+      if (duplicate) {
+        res.json({
+          item: duplicate,
+          alreadyRegistered: true,
+        });
+        return;
+      }
+
+      const optionalCustomer = extractOptionalCustomer(req, options.jwtSecret);
+      const alert: RestockAlertRecord = {
+        id: `rst-${crypto.randomUUID().slice(0, 8)}`,
+        productId: product.id,
+        productNameVi: product.nameVi,
+        customerId: optionalCustomer?.sub,
+        customerName,
+        contact,
+        note,
+        status: "waiting",
+        createdAt: new Date().toISOString(),
+      };
+      const created = await repo.createRestockAlert(alert);
+      res.status(201).json({ item: created });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.get("/api/products", async (req, res, next) => {
     try {
       const category =
@@ -1028,7 +1185,9 @@ export function createApp(options: AppOptions = {}) {
   // --- Public Vouchers & Validation (Phase 3.5) ---
   app.get("/api/vouchers/public", async (_req, res, next) => {
     try {
-      const items = await repo.listVouchers({ activeOnly: true });
+      const items = (await repo.listVouchers({ activeOnly: true })).filter(
+        (v) => !/^VIP(100|250|550)-/i.test(v.code),
+      );
       res.json({ items });
     } catch (err) {
       next(err);
@@ -1565,7 +1724,14 @@ export function createApp(options: AppOptions = {}) {
         repo.listOrdersByCustomer(customer.id, customer.phone),
         repo.listBookingsByCustomer(customer.id, customer.phone),
       ]);
-      res.json({ customer, orders, bookings });
+      const loyalty = computeCustomerLoyalty(orders, customer.redeemedPoints ?? 0);
+      res.json({
+        customer,
+        orders,
+        bookings,
+        loyalty,
+        rewardPacks: LOYALTY_REWARD_PACKS,
+      });
     } catch (err) {
       next(err);
     }
@@ -1745,6 +1911,91 @@ export function createApp(options: AppOptions = {}) {
       }
     },
   );
+
+  // --- Customer Wishlist Sync & Loyalty Points Redemption (v18) ---
+  app.post("/api/customer/wishlist/toggle", requireCustomer, async (req, res, next) => {
+    try {
+      const payload = res.locals.customer as { sub: string };
+      const account = await repo.findCustomerById(payload.sub);
+      if (!account) {
+        res.status(404).json({ error: "Không tìm thấy tài khoản." });
+        return;
+      }
+      const body = req.body as Record<string, unknown>;
+      const productId = typeof body.productId === "string" ? body.productId.trim() : "";
+      if (!productId) {
+        res.status(400).json({ error: "Thiếu mã sản phẩm." });
+        return;
+      }
+      const product = await repo.findProductBySlugOrId(productId);
+      if (!product) {
+        res.status(404).json({ error: "Sản phẩm không tồn tại." });
+        return;
+      }
+
+      const currentIds = Array.isArray(account.wishlistIds) ? account.wishlistIds : [];
+      const exists = currentIds.includes(product.id);
+      const nextIds = exists
+        ? currentIds.filter((id) => id !== product.id)
+        : [product.id, ...currentIds].slice(0, 30);
+
+      const updated = await repo.updateCustomer(account.id, { wishlistIds: nextIds });
+      res.json({ added: !exists, wishlistIds: nextIds, customer: updated });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/customer/loyalty/redeem", requireCustomer, async (req, res, next) => {
+    try {
+      const payload = res.locals.customer as { sub: string };
+      const account = await repo.findCustomerById(payload.sub);
+      if (!account) {
+        res.status(404).json({ error: "Không tìm thấy tài khoản." });
+        return;
+      }
+      const body = req.body as Record<string, unknown>;
+      const rewardId = typeof body.rewardId === "string" ? body.rewardId.trim() : "";
+      const pack = LOYALTY_REWARD_PACKS.find((p) => p.id === rewardId);
+      if (!pack) {
+        res.status(400).json({ error: "Gói đổi điểm không hợp lệ." });
+        return;
+      }
+
+      const orders = await repo.listOrdersByCustomer(account.id, account.phone);
+      const currentRedeemed = account.redeemedPoints ?? 0;
+      const before = computeCustomerLoyalty(orders, currentRedeemed);
+      if (before.availablePoints < pack.pointsCost) {
+        res.status(400).json({
+          error: `Bạn hiện có ${before.availablePoints} điểm, cần tối thiểu ${pack.pointsCost} điểm để đổi gói này.`,
+        });
+        return;
+      }
+
+      const nextRedeemed = currentRedeemed + pack.pointsCost;
+      await repo.updateCustomer(account.id, { redeemedPoints: nextRedeemed });
+
+      const uniqueCode = `${pack.prefix}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+      const voucher = await repo.createVoucher({
+        id: `vch-vip-${crypto.randomUUID().slice(0, 8)}`,
+        code: uniqueCode,
+        title: `${pack.title} (${account.fullName})`,
+        descriptionVi: `Mã ưu đãi cá nhân quy đổi từ ${pack.pointsCost} điểm Akari (1 lượt dùng, đơn từ ${new Intl.NumberFormat("vi-VN").format(pack.minOrderVnd)}₫).`,
+        discountType: "fixed",
+        discountValue: pack.discountVnd,
+        minOrderVnd: pack.minOrderVnd,
+        usageLimit: 1,
+        usedCount: 0,
+        active: true,
+        createdAt: new Date().toISOString(),
+      });
+
+      const loyalty = computeCustomerLoyalty(orders, nextRedeemed);
+      res.status(201).json({ voucher, loyalty });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   // --- Admin Operations & Dashboard Endpoints (Issues #2, #3, #7) ---
   app.get("/api/admin/overview", requireAdmin, async (_req, res, next) => {
@@ -1963,7 +2214,11 @@ export function createApp(options: AppOptions = {}) {
         res.status(404).json({ error: "Không tìm thấy sản phẩm để cập nhật." });
         return;
       }
-      res.json({ item: updated });
+      const waitingAlerts = await repo.listRestockAlerts({
+        productId: updated.id,
+        status: "waiting",
+      });
+      res.json({ item: updated, waitingRestockCount: waitingAlerts.length });
     } catch (err) {
       next(err);
     }
@@ -2640,6 +2895,42 @@ export function createApp(options: AppOptions = {}) {
       }
     },
   );
+
+  // --- Admin Restock Alerts Desk (v18) ---
+  app.get("/api/admin/restock-alerts", requireAdmin, async (_req, res, next) => {
+    try {
+      const items = await repo.listRestockAlerts({ status: "all" });
+      res.json({
+        items,
+        counts: {
+          all: items.length,
+          waiting: items.filter((a) => a.status === "waiting").length,
+          notified: items.filter((a) => a.status === "notified").length,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.patch("/api/admin/restock-alerts/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const status: RestockAlertStatus =
+        body.status === "waiting" ? "waiting" : "notified";
+      const updated = await repo.updateRestockAlertStatus(
+        readParam(req.params.id),
+        status,
+      );
+      if (!updated) {
+        res.status(404).json({ error: "Không tìm thấy đăng ký báo hàng về." });
+        return;
+      }
+      res.json({ item: updated });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   async function readAdminAiConfigSnapshot() {
     const status = await getAiEngineStatus();

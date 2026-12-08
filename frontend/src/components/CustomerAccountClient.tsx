@@ -1,14 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Award,
   CalendarDays,
   CarFront,
+  Check,
   CheckCircle2,
   ClipboardList,
   Clock3,
+  Copy,
+  Gift,
+  Heart,
   LogOut,
   MapPin,
   Package,
@@ -29,10 +35,15 @@ import { formatVnd } from "@/lib/api";
 import { addProductsToStoredCart } from "@/lib/cartStorage";
 import {
   addCustomerGarageVehicle,
+  redeemCustomerLoyalty,
   removeCustomerGarageVehicle,
   updateCustomerProfile,
 } from "@/lib/customerApi";
 import { useCustomerSession } from "@/lib/useCustomerSession";
+import {
+  toggleStoredWishlistItem,
+  usePersistentWishlist,
+} from "@/lib/wishlistStorage";
 import { InvoiceWarrantyModal } from "./InvoiceWarrantyModal";
 import type {
   AutoPartProduct,
@@ -41,6 +52,7 @@ import type {
   InstallationServiceType,
   OrderRecord,
   VehicleFitment,
+  VoucherRecord,
 } from "@/types/autoparts";
 
 interface CustomerAccountClientProps {
@@ -48,7 +60,7 @@ interface CustomerAccountClientProps {
   fitments: VehicleFitment[];
 }
 
-type AccountTab = "orders" | "bookings" | "garage" | "profile";
+type AccountTab = "orders" | "loyalty" | "wishlist" | "bookings" | "garage" | "profile";
 
 const BOOKING_STATUS_META: Record<BookingStatus, { label: string; cls: string }> = {
   pending: {
@@ -114,12 +126,25 @@ export function CustomerAccountClient({
   fitments,
 }: CustomerAccountClientProps) {
   const router = useRouter();
-  const { token, customer, orders, bookings, loading, reloadSession, logout } =
-    useCustomerSession();
+  const {
+    token,
+    customer,
+    orders,
+    bookings,
+    loyalty,
+    rewardPacks,
+    loading,
+    reloadSession,
+    logout,
+  } = useCustomerSession();
+  const wishlistIds = usePersistentWishlist();
 
   const [activeTab, setActiveTab] = useState<AccountTab>("orders");
   const [toast, setToast] = useState<string | null>(null);
   const [invoiceOrder, setInvoiceOrder] = useState<OrderRecord | null>(null);
+  const [redeemingId, setRedeemingId] = useState<string | null>(null);
+  const [mintedVouchers, setMintedVouchers] = useState<VoucherRecord[]>([]);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   // Add vehicle form state
   const makeOptions = useMemo(
@@ -261,6 +286,22 @@ export function CustomerAccountClient({
     showToast("Đã cập nhật hồ sơ thành viên!");
   }
 
+  async function handleRedeemPoints(rewardId: string) {
+    if (!token) return;
+    setRedeemingId(rewardId);
+    const res = await redeemCustomerLoyalty(token, rewardId);
+    setRedeemingId(null);
+    if (!res.ok || !res.voucher) {
+      showToast(res.error ?? "Chưa đủ điểm để đổi gói này.");
+      return;
+    }
+    setMintedVouchers((prev) => [res.voucher!, ...prev]);
+    reloadSession();
+    showToast(`Đổi điểm thành công! Mã riêng của bạn: ${res.voucher.code}`);
+  }
+
+  const wishlistedProducts = products.filter((p) => wishlistIds.includes(p.id));
+
   return (
     <div className="kumiko-grid min-h-screen pb-16">
       <header className="sticky top-0 z-40 border-b border-red-800/50 bg-[#070306]/95 backdrop-blur-xl">
@@ -386,6 +427,32 @@ export function CustomerAccountClient({
           >
             <ClipboardList className="h-3.5 w-3.5" />
             <span>Lịch Sử Đơn Hàng ({orders.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("loyalty")}
+            className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
+              activeTab === "loyalty"
+                ? "border-amber-400 bg-gradient-to-r from-[#b45309] to-[#e11d2e] text-white"
+                : "border-amber-700/60 bg-[#12070b] text-amber-200 hover:border-amber-400"
+            }`}
+          >
+            <Award className="h-3.5 w-3.5" />
+            <span>Hạng VIP &amp; Đổi Điểm ({loyalty?.availablePoints ?? 0}đ)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("wishlist")}
+            className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
+              activeTab === "wishlist"
+                ? "border-red-400 bg-[#e11d2e] text-white"
+                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+            }`}
+          >
+            <Heart className="h-3.5 w-3.5" />
+            <span>Đã Thích ({wishlistedProducts.length})</span>
           </button>
 
           <button
@@ -552,6 +619,236 @@ export function CustomerAccountClient({
                   </div>
                 );
               })
+            )}
+          </div>
+        )}
+
+        {/* Tab 1.2: Loyalty VIP & Points Redemption */}
+        {activeTab === "loyalty" && (
+          <div className="mt-6 space-y-6">
+            {/* VIP Membership Card */}
+            <div className="yokocho-panel chamfer-md relative overflow-hidden border border-amber-500/65 bg-gradient-to-br from-[#1b080e] via-[#0e0408] to-[#1a0d05] p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-amber-300 uppercase">
+                    AKARI NIGHT CLUB // <span className="font-jp">{loyalty?.tierJp ?? "夜の新人"}</span>
+                  </p>
+                  <h2 className="font-display mt-1 text-2xl font-bold text-white">
+                    Hạng Thành Viên: {loyalty?.tierNameVi ?? "Tân Binh Đêm"}
+                  </h2>
+                  <p className="mt-1 text-xs text-zinc-300">
+                    Tích tự động <strong>1 điểm Akari / 50.000₫</strong> từ mọi đơn hàng • Đã tích{" "}
+                    <strong className="font-mono text-amber-300">{loyalty?.earnedPoints ?? 0}đ</strong>, đã đổi{" "}
+                    <strong className="font-mono text-zinc-400">{loyalty?.redeemedPoints ?? 0}đ</strong>.
+                  </p>
+                </div>
+
+                <div className="border border-amber-400/70 bg-black/60 px-5 py-3 text-right">
+                  <p className="font-mono text-[10px] text-amber-300 uppercase">Điểm Khả Dụng</p>
+                  <p className="font-mono text-3xl font-bold text-white">
+                    {loyalty?.availablePoints ?? 0}
+                    <span className="ml-1 text-sm text-amber-300">đ</span>
+                  </p>
+                </div>
+              </div>
+
+              {loyalty?.nextTierNameVi && loyalty.nextTierTargetVnd && (
+                <div className="mt-5">
+                  <div className="flex justify-between font-mono text-[11px] text-zinc-300">
+                    <span>
+                      Tiến độ lên hạng <strong className="text-amber-300">{loyalty.nextTierNameVi}</strong>
+                    </span>
+                    <span>
+                      {formatVnd(loyalty.totalSpentVnd)} / {formatVnd(loyalty.nextTierTargetVnd)} (
+                      {loyalty.progressToNextPct}%)
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden bg-zinc-900">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#e11d2e] via-amber-400 to-emerald-400"
+                      style={{ width: `${Math.max(4, loyalty.progressToNextPct)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {loyalty?.perks && (
+                <ul className="mt-4 grid gap-2 border-t border-red-900/40 pt-4 text-xs text-zinc-200 sm:grid-cols-3">
+                  {loyalty.perks.map((perk) => (
+                    <li key={perk} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Minted Personal Vouchers */}
+            {mintedVouchers.length > 0 && (
+              <div className="space-y-2 border border-emerald-600/65 bg-emerald-950/30 p-4 text-xs">
+                <p className="font-mono text-[11px] font-bold text-emerald-300 uppercase">
+                  Mã Giảm Giá Cá Nhân Vừa Đổi (Dùng Ngay Trong Giỏ Hàng):
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {mintedVouchers.map((v) => (
+                    <div
+                      key={v.code}
+                      className="flex items-center justify-between gap-2 border border-emerald-700/60 bg-black/60 px-3 py-2"
+                    >
+                      <div>
+                        <span className="font-mono text-sm font-bold text-amber-300">
+                          {v.code}
+                        </span>
+                        <p className="text-[11px] text-zinc-300">
+                          Giảm {formatVnd(v.discountValue)} (đơn từ {formatVnd(v.minOrderVnd)})
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(v.code);
+                          setCopiedCode(v.code);
+                          window.setTimeout(() => setCopiedCode(null), 2000);
+                        }}
+                        className="chamfer-sm inline-flex cursor-pointer items-center gap-1 border border-amber-400/70 bg-amber-950/40 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200"
+                      >
+                        {copiedCode === v.code ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-300" /> Đã Copy
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" /> Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Redeemable Reward Packs */}
+            <div className="grid gap-4 md:grid-cols-3">
+              {rewardPacks.map((pack) => {
+                const canRedeem = (loyalty?.availablePoints ?? 0) >= pack.pointsCost;
+                return (
+                  <div
+                    key={pack.id}
+                    className="yokocho-panel chamfer-md flex flex-col justify-between gap-4 border border-red-900/55 p-5 text-xs"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 border border-amber-500/60 bg-amber-950/45 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300">
+                          <Gift className="h-3 w-3" /> {pack.pointsCost} ĐIỂM
+                        </span>
+                        <span className="font-mono text-[10px] text-zinc-400">
+                          Đơn từ {formatVnd(pack.minOrderVnd)}
+                        </span>
+                      </div>
+                      <p className="font-mono mt-3 text-2xl font-bold text-[#ff4d5e]">
+                        -{formatVnd(pack.discountVnd)}
+                      </p>
+                      <p className="mt-1 font-semibold text-white">{pack.title}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!canRedeem || redeemingId === pack.id}
+                      onClick={() => handleRedeemPoints(pack.id)}
+                      className={`chamfer-sm w-full cursor-pointer py-2.5 font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                        canRedeem
+                          ? "bg-gradient-to-r from-[#b91c1c] to-[#ff2e43] text-white hover:brightness-115"
+                          : "border border-zinc-700 bg-black/60 text-zinc-400"
+                      }`}
+                    >
+                      {redeemingId === pack.id
+                        ? "Đang phát hành mã..."
+                        : canRedeem
+                          ? "Đổi Lấy Mã Giảm Giá Ngay"
+                          : `Cần thêm ${pack.pointsCost - (loyalty?.availablePoints ?? 0)} điểm`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 1.3: Saved Wishlist */}
+        {activeTab === "wishlist" && (
+          <div className="mt-6">
+            {wishlistedProducts.length === 0 ? (
+              <div className="yokocho-panel chamfer-md p-8 text-center text-xs text-zinc-300">
+                <Heart className="mx-auto mb-3 h-8 w-8 text-[#ff4d5e]" />
+                <p className="text-sm font-bold text-white">
+                  Danh sách yêu thích đang trống.
+                </p>
+                <p className="mt-1 text-zinc-400">
+                  Bấm biểu tượng trái tim trên kệ hàng để lưu lại những mẫu đèn bạn đang cân nhắc.
+                </p>
+                <Link
+                  href="/#catalog"
+                  className="chamfer-sm mt-4 inline-flex items-center gap-1.5 bg-[#e11d2e] px-4 py-2 font-bold text-white"
+                >
+                  Khám Phá Kệ Hàng Đêm
+                </Link>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {wishlistedProducts.map((product) => (
+                  <div
+                    key={product.id}
+                    className="yokocho-panel chamfer-sm flex flex-col justify-between gap-3 border border-red-900/55 p-4 text-xs"
+                  >
+                    <div className="flex gap-3">
+                      <div className="relative h-20 w-24 shrink-0 overflow-hidden border border-red-800/50 bg-black">
+                        <Image
+                          src={product.image}
+                          alt={product.nameVi}
+                          fill
+                          sizes="96px"
+                          unoptimized={!product.image.startsWith("/")}
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] text-[#ff4d5e]">{product.brand}</p>
+                        <Link
+                          href={`/san-pham/${product.slug}`}
+                          className="font-display mt-0.5 line-clamp-2 text-sm font-bold text-white hover:underline"
+                        >
+                          {product.nameVi}
+                        </Link>
+                        <p className="mt-1 font-mono text-sm font-bold text-amber-300">
+                          {formatVnd(product.priceVnd)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-red-900/40 pt-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleStoredWishlistItem(product.id)}
+                        className="cursor-pointer font-mono text-[11px] text-zinc-400 hover:text-red-400"
+                      >
+                        Bỏ thích
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addProductsToStoredCart([{ product }]);
+                          showToast(`Đã thêm ${product.nameVi} vào Giỏ hàng!`);
+                        }}
+                        className="chamfer-sm inline-flex cursor-pointer items-center gap-1 bg-[#e11d2e] px-3 py-1.5 font-bold text-white hover:bg-[#ff2e43]"
+                      >
+                        <ShoppingBag className="h-3.5 w-3.5" />
+                        <span>Thêm Vào Giỏ</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}

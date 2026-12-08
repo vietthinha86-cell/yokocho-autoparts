@@ -110,6 +110,8 @@ export interface CustomerProfile {
   email?: string;
   shippingAddress?: string;
   garageVehicles: CustomerGarageVehicle[];
+  redeemedPoints?: number;
+  wishlistIds?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -491,5 +493,53 @@ export interface AdminWarrantyClaimsResponse {
     replacing: number;
     resolved: number;
     rejected: number;
+  };
+}
+
+export type LoyaltyTierId = "tan_binh" | "tho_dem" | "hac_dao";
+
+export interface CustomerLoyaltySummary {
+  tierId: LoyaltyTierId;
+  tierNameVi: string;
+  tierJp: string;
+  totalSpentVnd: number;
+  earnedPoints: number;
+  redeemedPoints: number;
+  availablePoints: number;
+  nextTierNameVi?: string;
+  nextTierTargetVnd?: number;
+  progressToNextPct: number;
+  perks: string[];
+}
+
+export interface LoyaltyRewardPack {
+  id: string;
+  pointsCost: number;
+  discountVnd: number;
+  minOrderVnd: number;
+  prefix: string;
+  title: string;
+}
+
+export type RestockAlertStatus = "waiting" | "notified";
+
+export interface RestockAlertRecord {
+  id: string;
+  productId: string;
+  productNameVi: string;
+  customerId?: string;
+  customerName: string;
+  contact: string;
+  note?: string;
+  status: RestockAlertStatus;
+  createdAt: string;
+}
+
+export interface AdminRestockAlertsResponse {
+  items: RestockAlertRecord[];
+  counts: {
+    all: number;
+    waiting: number;
+    notified: number;
   };
 }

@@ -15,6 +15,8 @@ import type {
   OrderRecord,
   PartCategory,
   ProductReviewRecord,
+  RestockAlertRecord,
+  RestockAlertStatus,
   ReviewStatus,
   SavedBuildRecord,
   StockStatus,
@@ -44,6 +46,23 @@ type PrismaSavedBuildRow = Awaited<ReturnType<PrismaClient["savedBuild"]["findMa
 type PrismaWarrantyClaimRow = Awaited<
   ReturnType<PrismaClient["warrantyClaim"]["findMany"]>
 >[number];
+type PrismaRestockAlertRow = Awaited<
+  ReturnType<PrismaClient["restockAlert"]["findMany"]>
+>[number];
+
+function mapRestockAlert(row: PrismaRestockAlertRow): RestockAlertRecord {
+  return {
+    id: row.id,
+    productId: row.productId,
+    productNameVi: row.productNameVi,
+    customerId: row.customerId ?? undefined,
+    customerName: row.customerName,
+    contact: row.contact,
+    note: row.note ?? undefined,
+    status: row.status as RestockAlertStatus,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
 
 function mapWarrantyClaim(row: PrismaWarrantyClaimRow): WarrantyClaimRecord {
   return {
@@ -142,6 +161,8 @@ function mapCustomer(row: PrismaCustomerRow): StoredCustomerAccount {
     passwordHash: row.passwordHash,
     shippingAddress: row.shippingAddress ?? undefined,
     garageVehicles: vehicles,
+    redeemedPoints: row.redeemedPoints ?? 0,
+    wishlistIds: row.wishlistIds ?? [],
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -656,6 +677,8 @@ export class PrismaRepository implements GarageRepository {
       shippingAddress?: string | null;
       passwordHash?: string;
       garageVehicles?: CustomerGarageVehicle[];
+      redeemedPoints?: number;
+      wishlistIds?: string[];
     },
   ): Promise<CustomerProfileRecord | null> {
     const existing = await this.prisma.customerUser.findUnique({ where: { id } });
@@ -675,6 +698,8 @@ export class PrismaRepository implements GarageRepository {
           patch.garageVehicles !== undefined
             ? ((patch.garageVehicles as unknown) as Prisma.InputJsonValue)
             : (existing.garageVehiclesJson as Prisma.InputJsonValue),
+        redeemedPoints: patch.redeemedPoints ?? existing.redeemedPoints,
+        wishlistIds: patch.wishlistIds ?? existing.wishlistIds,
       },
     });
     return toPublicCustomer(mapCustomer(row));
@@ -987,6 +1012,49 @@ export class PrismaRepository implements GarageRepository {
       },
     });
     return mapWarrantyClaim(row);
+  }
+
+  async listRestockAlerts(
+    filter: { productId?: string; status?: RestockAlertStatus | "all" } = {},
+  ): Promise<RestockAlertRecord[]> {
+    const where: Prisma.RestockAlertWhereInput = {};
+    if (filter.productId) where.productId = filter.productId;
+    if (filter.status && filter.status !== "all") where.status = filter.status;
+    const rows = await this.prisma.restockAlert.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 150,
+    });
+    return rows.map(mapRestockAlert);
+  }
+
+  async createRestockAlert(alert: RestockAlertRecord): Promise<RestockAlertRecord> {
+    const row = await this.prisma.restockAlert.create({
+      data: {
+        id: alert.id,
+        productId: alert.productId,
+        productNameVi: alert.productNameVi,
+        customerId: alert.customerId ?? null,
+        customerName: alert.customerName,
+        contact: alert.contact,
+        note: alert.note ?? null,
+        status: alert.status,
+      },
+    });
+    return mapRestockAlert(row);
+  }
+
+  async updateRestockAlertStatus(
+    id: string,
+    status: RestockAlertStatus,
+  ): Promise<RestockAlertRecord | null> {
+    const existing = await this.prisma.restockAlert.findUnique({ where: { id } });
+    if (!existing) return null;
+    const row = await this.prisma.restockAlert.update({
+      where: { id },
+      data: { status },
+    });
+    return mapRestockAlert(row);
   }
 
   async close(): Promise<void> {

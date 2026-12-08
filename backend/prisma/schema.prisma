@@ -142,6 +142,8 @@ model CustomerUser {
   passwordHash       String
   shippingAddress    String?
   garageVehiclesJson Json     @default("[]")
+  redeemedPoints     Int      @default(0)
+  wishlistIds        String[] @default([])
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }
@@ -228,5 +230,20 @@ model WarrantyClaim {
   @@index([orderCode])
   @@index([phone])
   @@index([status, createdAt])
+}
+
+model RestockAlert {
+  id            String   @id @default(cuid())
+  productId     String
+  productNameVi String
+  customerId    String?
+  customerName  String
+  contact       String
+  note          String?
+  status        String   @default("waiting")
+  createdAt     DateTime @default(now())
+
+  @@index([productId, status])
+  @@index([createdAt])
 }
 

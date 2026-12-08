@@ -4,6 +4,7 @@ import type {
   AdminBookingsResponse,
   AdminOverviewResponse,
   AdminProfile,
+  AdminRestockAlertsResponse,
   AdminReviewsResponse,
   AdminWarrantyClaimsResponse,
   AiAdminDraftResponse,
@@ -15,6 +16,8 @@ import type {
   OrderRecord,
   PartCategory,
   ProductReviewRecord,
+  RestockAlertRecord,
+  RestockAlertStatus,
   ReviewStatus,
   VoucherDiscountType,
   VoucherRecord,
@@ -154,17 +157,30 @@ export async function updateAdminProduct(
   patch: Partial<Pick<AutoPartProduct, "priceVnd" | "stockQty" | "stockStatus" | "nameVi" | "image">> & {
     reason?: string;
   },
-): Promise<{ ok: boolean; item?: AutoPartProduct; error?: string }> {
+): Promise<{
+  ok: boolean;
+  item?: AutoPartProduct;
+  waitingRestockCount?: number;
+  error?: string;
+}> {
   const res = await fetch(`${API_BASE_URL}/api/admin/products/${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: authHeaders(token),
     body: JSON.stringify(patch),
   });
-  const data = (await res.json()) as { item?: AutoPartProduct; error?: string };
+  const data = (await res.json()) as {
+    item?: AutoPartProduct;
+    waitingRestockCount?: number;
+    error?: string;
+  };
   if (!res.ok || !data.item) {
     return { ok: false, error: data.error ?? "Cập nhật thất bại." };
   }
-  return { ok: true, item: data.item };
+  return {
+    ok: true,
+    item: data.item,
+    waitingRestockCount: data.waitingRestockCount ?? 0,
+  };
 }
 
 export async function deleteAdminProduct(
@@ -629,6 +645,47 @@ export async function updateAdminWarrantyClaim(
   };
   if (!res.ok || !data.item) {
     return { ok: false, error: data.error ?? "Cập nhật phiếu bảo hành thất bại." };
+  }
+  return { ok: true, item: data.item };
+}
+
+export async function fetchAdminRestockAlerts(
+  token: string,
+): Promise<{ ok: boolean; data?: AdminRestockAlertsResponse; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/restock-alerts`, {
+      headers: authHeaders(token, false),
+      cache: "no-store",
+    });
+    const data = (await res.json()) as AdminRestockAlertsResponse & { error?: string };
+    if (!res.ok || !Array.isArray(data.items)) {
+      return { ok: false, error: data.error ?? "Không tải được danh sách chờ hàng." };
+    }
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: "Không kết nối được backend báo hàng về." };
+  }
+}
+
+export async function updateAdminRestockAlertStatus(
+  token: string,
+  id: string,
+  status: RestockAlertStatus,
+): Promise<{ ok: boolean; item?: RestockAlertRecord; error?: string }> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/admin/restock-alerts/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      headers: authHeaders(token),
+      body: JSON.stringify({ status }),
+    },
+  );
+  const data = (await res.json()) as {
+    item?: RestockAlertRecord;
+    error?: string;
+  };
+  if (!res.ok || !data.item) {
+    return { ok: false, error: data.error ?? "Cập nhật trạng thái thất bại." };
   }
   return { ok: true, item: data.item };
 }

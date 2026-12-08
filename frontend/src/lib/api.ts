@@ -12,6 +12,7 @@ import type {
   InstallationServiceType,
   OrderRecord,
   ProductReviewRecord,
+  RestockAlertRecord,
   ReviewsFeedResponse,
   SavedBuildRecord,
   VehicleBuildCombo,
@@ -1048,6 +1049,55 @@ export async function submitWarrantyClaim(payload: {
     return {
       ok: false,
       error: "Không kết nối được Backend API (localhost:4000) để gửi phiếu bảo hành.",
+    };
+  }
+}
+
+export async function submitRestockAlert(payload: {
+  productId: string;
+  customerName: string;
+  contact: string;
+  note?: string;
+}): Promise<{
+  ok: boolean;
+  item?: RestockAlertRecord;
+  alreadyRegistered?: boolean;
+  error?: string;
+}> {
+  try {
+    let token: string | null = null;
+    if (typeof window !== "undefined") {
+      try {
+        token = window.localStorage.getItem("akari_customer_token_v1");
+      } catch {
+        token = null;
+      }
+    }
+    const res = await fetch(`${API_BASE_URL}/api/restock-alerts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as {
+      item?: RestockAlertRecord;
+      alreadyRegistered?: boolean;
+      error?: string;
+    };
+    if (!res.ok || !data.item) {
+      return { ok: false, error: data.error ?? "Đăng ký báo hàng về thất bại." };
+    }
+    return {
+      ok: true,
+      item: data.item,
+      alreadyRegistered: data.alreadyRegistered,
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Chưa kết nối được Backend API (localhost:4000) để đăng ký báo hàng về.",
     };
   }
 }

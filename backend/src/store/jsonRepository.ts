@@ -9,6 +9,7 @@ import {
   DEFAULT_DEMO_ORDERS,
   DEFAULT_INSTALLATION_BOOKINGS,
   DEFAULT_PRODUCT_REVIEWS,
+  DEFAULT_RESTOCK_ALERTS,
   DEFAULT_SAVED_BUILDS,
   DEFAULT_VOUCHERS,
   DEFAULT_WARRANTY_CLAIMS,
@@ -26,6 +27,8 @@ import type {
   InventoryLogRecord,
   OrderRecord,
   ProductReviewRecord,
+  RestockAlertRecord,
+  RestockAlertStatus,
   ReviewStatus,
   SavedBuildRecord,
   VehicleBuildCombo,
@@ -54,6 +57,7 @@ interface JsonStoreState {
   bookings: InstallationBookingRecord[];
   savedBuilds: SavedBuildRecord[];
   warrantyClaims: WarrantyClaimRecord[];
+  restockAlerts: RestockAlertRecord[];
 }
 
 export class JsonRepository implements GarageRepository {
@@ -89,6 +93,8 @@ export class JsonRepository implements GarageRepository {
       passwordHash: bcrypt.hashSync(DEFAULT_DEMO_CUSTOMER_SEED.defaultPassword, 8),
       shippingAddress: DEFAULT_DEMO_CUSTOMER_SEED.shippingAddress,
       garageVehicles: DEFAULT_DEMO_CUSTOMER_SEED.garageVehicles.map((v) => ({ ...v })),
+      redeemedPoints: 0,
+      wishlistIds: ["akari-biled-yami-v9"],
       createdAt: DEFAULT_DEMO_CUSTOMER_SEED.createdAt,
       updatedAt: DEFAULT_DEMO_CUSTOMER_SEED.createdAt,
     };
@@ -111,6 +117,7 @@ export class JsonRepository implements GarageRepository {
       bookings: DEFAULT_INSTALLATION_BOOKINGS.map((b) => ({ ...b })),
       savedBuilds: DEFAULT_SAVED_BUILDS.map((b) => ({ ...b, slots: { ...b.slots } })),
       warrantyClaims: DEFAULT_WARRANTY_CLAIMS.map((c) => ({ ...c })),
+      restockAlerts: DEFAULT_RESTOCK_ALERTS.map((a) => ({ ...a })),
     };
 
     if (!fs.existsSync(this.filePath)) {
@@ -160,6 +167,9 @@ export class JsonRepository implements GarageRepository {
           warrantyClaims: Array.isArray(obj.warrantyClaims)
             ? obj.warrantyClaims
             : baseState.warrantyClaims,
+          restockAlerts: Array.isArray(obj.restockAlerts)
+            ? obj.restockAlerts
+            : baseState.restockAlerts,
         };
       }
       return baseState;
@@ -461,6 +471,8 @@ export class JsonRepository implements GarageRepository {
       shippingAddress?: string | null;
       passwordHash?: string;
       garageVehicles?: CustomerGarageVehicle[];
+      redeemedPoints?: number;
+      wishlistIds?: string[];
     },
   ): Promise<CustomerProfileRecord | null> {
     const idx = this.state.customers.findIndex((c) => c.id === id);
@@ -478,6 +490,8 @@ export class JsonRepository implements GarageRepository {
           : (patch.shippingAddress ?? current.shippingAddress),
       passwordHash: patch.passwordHash ?? current.passwordHash,
       garageVehicles: patch.garageVehicles ?? current.garageVehicles,
+      redeemedPoints: patch.redeemedPoints ?? current.redeemedPoints ?? 0,
+      wishlistIds: patch.wishlistIds ?? current.wishlistIds ?? [],
       updatedAt: new Date().toISOString(),
     };
     this.state.customers[idx] = updated;
@@ -710,6 +724,41 @@ export class JsonRepository implements GarageRepository {
       updatedAt: new Date().toISOString(),
     };
     this.state.warrantyClaims[idx] = updated;
+    this.save();
+    return updated;
+  }
+
+  async listRestockAlerts(
+    filter: { productId?: string; status?: RestockAlertStatus | "all" } = {},
+  ): Promise<RestockAlertRecord[]> {
+    return this.state.restockAlerts
+      .filter((a) => {
+        if (filter.productId && a.productId !== filter.productId) return false;
+        if (filter.status && filter.status !== "all" && a.status !== filter.status) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  }
+
+  async createRestockAlert(alert: RestockAlertRecord): Promise<RestockAlertRecord> {
+    this.state.restockAlerts.unshift(alert);
+    this.save();
+    return alert;
+  }
+
+  async updateRestockAlertStatus(
+    id: string,
+    status: RestockAlertStatus,
+  ): Promise<RestockAlertRecord | null> {
+    const idx = this.state.restockAlerts.findIndex((a) => a.id === id);
+    if (idx === -1) return null;
+    const updated: RestockAlertRecord = {
+      ...this.state.restockAlerts[idx],
+      status,
+    };
+    this.state.restockAlerts[idx] = updated;
     this.save();
     return updated;
   }

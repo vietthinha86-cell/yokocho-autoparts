@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpDown, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowUpDown, Heart, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   addProductsToStoredCart,
@@ -9,6 +9,10 @@ import {
   updateStoredCartQty,
   usePersistentCart,
 } from "@/lib/cartStorage";
+import {
+  toggleStoredWishlistItem,
+  usePersistentWishlist,
+} from "@/lib/wishlistStorage";
 import { FALLBACK_REVIEWS, FALLBACK_VOUCHERS } from "@/lib/api";
 import type {
   AutoPartProduct,
@@ -83,7 +87,9 @@ export function StorefrontClient({
   const [selectedKelvin, setSelectedKelvin] = useState("all");
   const [priceRange, setPriceRange] = useState<"all" | "under_2m" | "2m_5m" | "over_5m">("all");
   const [stockFilter, setStockFilter] = useState<"all" | "in_stock" | "jdm_preorder">("all");
+  const [wishlistOnly, setWishlistOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"default" | "price_asc" | "price_desc">("default");
+  const wishlistIds = usePersistentWishlist();
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [activeProduct, setActiveProduct] = useState<AutoPartProduct | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -128,6 +134,9 @@ export function StorefrontClient({
       if (stockFilter === "jdm_preorder" && part.stockStatus !== "jdm_preorder") {
         return false;
       }
+      if (wishlistOnly && !wishlistIds.includes(part.id)) {
+        return false;
+      }
       if (
         searchQuery.trim() &&
         !matchesSmartProductQuery(part, searchQuery, initialFitments)
@@ -153,6 +162,8 @@ export function StorefrontClient({
     selectedKelvin,
     priceRange,
     stockFilter,
+    wishlistOnly,
+    wishlistIds,
     sortBy,
   ]);
 
@@ -322,6 +333,19 @@ export function StorefrontClient({
                 <option value="in_stock">Sẵn Kho Giao Ngay</option>
                 <option value="jdm_preorder">Đặt Hàng Nhật</option>
               </select>
+
+              <button
+                type="button"
+                onClick={() => setWishlistOnly((v) => !v)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  wishlistOnly
+                    ? "border-[#ff2e43] bg-[#e11d2e] text-white"
+                    : "border-red-900/55 bg-[#12070b] text-zinc-200 hover:border-[#ff4d5e]"
+                }`}
+              >
+                <Heart className={`h-3.5 w-3.5 ${wishlistOnly ? "fill-white" : "text-[#ff4d5e]"}`} />
+                <span>Đã Thích ({wishlistIds.length})</span>
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -368,6 +392,7 @@ export function StorefrontClient({
                   setSelectedKelvin("all");
                   setPriceRange("all");
                   setStockFilter("all");
+                  setWishlistOnly(false);
                   setSortBy("default");
                 }}
                 className="chamfer-sm mt-4 cursor-pointer border border-red-500 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-950/60"
@@ -388,9 +413,11 @@ export function StorefrontClient({
                     product={product}
                     index={index}
                     isCompared={compareIds.includes(product.id)}
+                    isWishlisted={wishlistIds.includes(product.id)}
                     onSelect={(p) => setActiveProduct(p)}
                     onQuickAdd={(p) => addToCart(p)}
                     onToggleCompare={handleToggleCompare}
+                    onToggleWishlist={(p) => toggleStoredWishlistItem(p.id)}
                   />
                 </ScrollRevealStage>
               ))}

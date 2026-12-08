@@ -48,6 +48,7 @@ import {
   fetchAdminAiConfig,
   fetchAdminAnalytics,
   fetchAdminBookings,
+  fetchAdminRestockAlerts,
   fetchAdminReviews,
   fetchAdminSession,
   fetchAdminVouchers,
@@ -61,6 +62,7 @@ import {
   updateAdminBookingStatus,
   updateAdminOrderStatus,
   updateAdminProduct,
+  updateAdminRestockAlertStatus,
   updateAdminReviewStatus,
   updateAdminWarrantyClaim,
   uploadAdminProductImage,
@@ -71,6 +73,7 @@ import type {
   AdminBookingsResponse,
   AdminOverviewResponse,
   AdminProfile,
+  AdminRestockAlertsResponse,
   AdminReviewsResponse,
   AdminWarrantyClaimsResponse,
   AiModePreference,
@@ -83,6 +86,7 @@ import type {
   OrderRecord,
   PartCategory,
   ProductReviewRecord,
+  RestockAlertRecord,
   ReviewStatus,
   StockStatus,
   VoucherDiscountType,
@@ -98,6 +102,7 @@ type AdminTab =
   | "orders"
   | "bookings"
   | "warranty"
+  | "restock"
   | "vouchers"
   | "inventory"
   | "create"
@@ -173,6 +178,12 @@ export function AdminDashboardClient() {
     rejected: 0,
   });
   const [warrantyReplyDrafts, setWarrantyReplyDrafts] = useState<Record<string, string>>({});
+  const [restockAlerts, setRestockAlerts] = useState<RestockAlertRecord[]>([]);
+  const [restockCounts, setRestockCounts] = useState<AdminRestockAlertsResponse["counts"]>({
+    all: 0,
+    waiting: 0,
+    notified: 0,
+  });
   const [newVoucherCode, setNewVoucherCode] = useState("");
   const [newVoucherTitle, setNewVoucherTitle] = useState("");
   const [newVoucherType, setNewVoucherType] = useState<VoucherDiscountType>("fixed");
@@ -263,7 +274,7 @@ export function AdminDashboardClient() {
 
   const refreshData = useCallback(
     async (activeToken: string) => {
-      const [res, aiRes, revRes, vchRes, bkRes, anRes, wrRes] = await Promise.all([
+      const [res, aiRes, revRes, vchRes, bkRes, anRes, wrRes, rstRes] = await Promise.all([
         fetchAdminSession(activeToken),
         fetchAdminAiConfig(activeToken),
         fetchAdminReviews(activeToken, "all"),
@@ -271,6 +282,7 @@ export function AdminDashboardClient() {
         fetchAdminBookings(activeToken),
         fetchAdminAnalytics(activeToken),
         fetchAdminWarrantyClaims(activeToken),
+        fetchAdminRestockAlerts(activeToken),
       ]);
       if (res.unauthorized) {
         clearStoredAdminToken();
@@ -305,6 +317,10 @@ export function AdminDashboardClient() {
         setWarrantyClaims(wrRes.data.items);
         setWarrantyCounts(wrRes.data.counts);
       }
+      if (rstRes.ok && rstRes.data) {
+        setRestockAlerts(rstRes.data.items);
+        setRestockCounts(rstRes.data.counts);
+      }
       setLoading(false);
     },
     [applyAiConfigState, router],
@@ -325,7 +341,8 @@ export function AdminDashboardClient() {
       fetchAdminBookings(stored),
       fetchAdminAnalytics(stored),
       fetchAdminWarrantyClaims(stored),
-    ]).then(([res, aiRes, revRes, vchRes, bkRes, anRes, wrRes]) => {
+      fetchAdminRestockAlerts(stored),
+    ]).then(([res, aiRes, revRes, vchRes, bkRes, anRes, wrRes, rstRes]) => {
       if (cancelled) return;
       if (res.unauthorized || !res.ok) {
         clearStoredAdminToken();
@@ -359,6 +376,10 @@ export function AdminDashboardClient() {
       if (wrRes.ok && wrRes.data) {
         setWarrantyClaims(wrRes.data.items);
         setWarrantyCounts(wrRes.data.counts);
+      }
+      if (rstRes.ok && rstRes.data) {
+        setRestockAlerts(rstRes.data.items);
+        setRestockCounts(rstRes.data.counts);
       }
       setLoading(false);
     });
@@ -546,7 +567,27 @@ export function AdminDashboardClient() {
       return;
     }
     await refreshData(token);
-    showToast(`Đã lưu ${product.sku}`);
+    showToast(
+      res.waitingRestockCount && res.waitingRestockCount > 0
+        ? `Đã lưu ${product.sku} — Có ${res.waitingRestockCount} khách đang chờ báo hàng về!`
+        : `Đã lưu ${product.sku}`,
+    );
+  }
+
+  async function handleToggleRestockAlert(alert: RestockAlertRecord) {
+    if (!token) return;
+    const nextStatus = alert.status === "waiting" ? "notified" : "waiting";
+    const res = await updateAdminRestockAlertStatus(token, alert.id, nextStatus);
+    if (!res.ok) {
+      showToast(res.error ?? "Cập nhật thất bại.");
+      return;
+    }
+    await refreshData(token);
+    showToast(
+      nextStatus === "notified"
+        ? `Đã đánh dấu báo Zalo cho ${alert.customerName}!`
+        : "Đã chuyển lại trạng thái chờ báo.",
+    );
   }
 
   async function handleDeleteProduct(product: AutoPartProduct) {
@@ -877,6 +918,24 @@ export function AdminDashboardClient() {
             {warrantyCounts.received + warrantyCounts.inspecting > 0 && (
               <span className="ml-1 rounded-full bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-black text-black">
                 {warrantyCounts.received + warrantyCounts.inspecting} mở
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("restock")}
+            className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
+              activeTab === "restock"
+                ? "border-red-400 bg-[#e11d2e] text-white"
+                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+            }`}
+          >
+            <BellRing className="h-3.5 w-3.5" />
+            <span>Chờ Hàng ({restockCounts.all})</span>
+            {restockCounts.waiting > 0 && (
+              <span className="ml-1 rounded-full bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-black text-black">
+                {restockCounts.waiting} chờ
               </span>
             )}
           </button>
@@ -1279,6 +1338,64 @@ export function AdminDashboardClient() {
                   </div>
                 );
               })
+            )}
+          </div>
+        )}
+
+        {/* Tab 1.58: Restock Alerts Waiting List */}
+        {activeTab === "restock" && (
+          <div className="mt-6 space-y-3">
+            <div className="yokocho-panel chamfer-md border border-red-900/50 p-4 text-xs">
+              <p className="font-mono text-[11px] font-bold tracking-widest text-amber-300 uppercase">
+                RESTOCK WAITLIST // Danh Sách Khách Chờ Báo Khi Hàng Về
+              </p>
+              <p className="mt-1 text-zinc-300">
+                Khi hàng Đặt Nhật cập kho và bạn tăng số lượng trong tab <strong>Kho &amp; Bảng Giá</strong>, hãy nhắn Zalo cho danh sách khách dưới đây và bấm <strong>Đã Báo Zalo</strong>.
+              </p>
+            </div>
+            {restockAlerts.length === 0 ? (
+              <div className="yokocho-panel chamfer-md p-10 text-center text-xs text-zinc-400">
+                Chưa có khách nào đăng ký chờ hàng về.
+              </div>
+            ) : (
+              restockAlerts.map((al) => (
+                <div
+                  key={al.id}
+                  className="yokocho-panel chamfer-sm flex flex-wrap items-center justify-between gap-4 border border-red-900/50 p-4 text-xs"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                          al.status === "waiting"
+                            ? "border-amber-500/70 bg-amber-950/55 text-amber-300"
+                            : "border-emerald-600/70 bg-emerald-950/60 text-emerald-300"
+                        }`}
+                      >
+                        {al.status === "waiting" ? "ĐANG CHỜ BÁO" : "ĐÃ BÁO KHÁCH"}
+                      </span>
+                      <span className="font-semibold text-white">{al.productNameVi}</span>
+                    </div>
+                    <p className="text-zinc-200">
+                      Khách: <strong>{al.customerName}</strong> • Liên hệ:{" "}
+                      <span className="font-mono text-amber-300">{al.contact}</span>
+                    </p>
+                    {al.note && <p className="text-zinc-400">Ghi chú: {al.note}</p>}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleRestockAlert(al)}
+                    className={`chamfer-sm cursor-pointer border px-3.5 py-2 font-bold transition ${
+                      al.status === "waiting"
+                        ? "border-emerald-500/75 bg-emerald-950/50 text-emerald-200 hover:bg-emerald-900/65"
+                        : "border-zinc-700 bg-black/50 text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    {al.status === "waiting" ? "✓ Đã Báo Zalo" : "Chuyển Lại Chờ"}
+                  </button>
+                </div>
+              ))
             )}
           </div>
         )}

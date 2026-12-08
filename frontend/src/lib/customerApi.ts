@@ -1,9 +1,12 @@
 import { API_BASE_URL } from "@/lib/api";
 import type {
   CustomerGarageVehicle,
+  CustomerLoyaltySummary,
   CustomerProfile,
   InstallationBookingRecord,
+  LoyaltyRewardPack,
   OrderRecord,
+  VoucherRecord,
 } from "@/types/autoparts";
 
 export const CUSTOMER_TOKEN_STORAGE_KEY = "akari_customer_token_v1";
@@ -125,6 +128,8 @@ export async function fetchCustomerSession(token: string): Promise<{
   customer?: CustomerProfile;
   orders?: OrderRecord[];
   bookings?: InstallationBookingRecord[];
+  loyalty?: CustomerLoyaltySummary;
+  rewardPacks?: LoyaltyRewardPack[];
   error?: string;
 }> {
   try {
@@ -139,6 +144,8 @@ export async function fetchCustomerSession(token: string): Promise<{
       customer?: CustomerProfile;
       orders?: OrderRecord[];
       bookings?: InstallationBookingRecord[];
+      loyalty?: CustomerLoyaltySummary;
+      rewardPacks?: LoyaltyRewardPack[];
       error?: string;
     };
     if (!res.ok || !data.customer) {
@@ -149,6 +156,8 @@ export async function fetchCustomerSession(token: string): Promise<{
       customer: data.customer,
       orders: Array.isArray(data.orders) ? data.orders : [],
       bookings: Array.isArray(data.bookings) ? data.bookings : [],
+      loyalty: data.loyalty,
+      rewardPacks: Array.isArray(data.rewardPacks) ? data.rewardPacks : [],
     };
   } catch {
     return { ok: false, error: "Chưa kết nối được Backend API." };
@@ -224,5 +233,53 @@ export async function removeCustomerGarageVehicle(
     return { ok: true, customer: data.customer };
   } catch {
     return { ok: false, error: "Không kết nối được Backend API." };
+  }
+}
+
+export async function toggleCustomerWishlist(
+  token: string,
+  productId: string,
+): Promise<{ ok: boolean; added?: boolean; wishlistIds?: string[] }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/customer/wishlist/toggle`, {
+      method: "POST",
+      headers: customerHeaders(token),
+      body: JSON.stringify({ productId }),
+    });
+    const data = (await res.json()) as { added?: boolean; wishlistIds?: string[] };
+    if (!res.ok) return { ok: false };
+    return { ok: true, added: data.added, wishlistIds: data.wishlistIds };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function redeemCustomerLoyalty(
+  token: string,
+  rewardId: string,
+): Promise<{
+  ok: boolean;
+  voucher?: VoucherRecord;
+  loyalty?: CustomerLoyaltySummary;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/customer/loyalty/redeem`, {
+      method: "POST",
+      headers: customerHeaders(token),
+      body: JSON.stringify({ rewardId }),
+    });
+    const data = (await res.json()) as {
+      voucher?: VoucherRecord;
+      loyalty?: CustomerLoyaltySummary;
+      error?: string;
+    };
+    if (!res.ok || !data.voucher) {
+      return { ok: false, error: data.error ?? "Đổi điểm lấy mã thất bại." };
+    }
+    notifyCustomerAuthChange();
+    return { ok: true, voucher: data.voucher, loyalty: data.loyalty };
+  } catch {
+    return { ok: false, error: "Không kết nối được Backend API để đổi điểm." };
   }
 }

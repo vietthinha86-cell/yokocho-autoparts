@@ -1,6 +1,6 @@
 "use client";
 
-import { GitCompareArrows, Plus } from "lucide-react";
+import { GitCompareArrows, Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { formatVnd } from "@/lib/api";
@@ -11,9 +11,11 @@ interface ProductCardProps {
   product: AutoPartProduct;
   index?: number;
   isCompared?: boolean;
+  isWishlisted?: boolean;
   onSelect: (product: AutoPartProduct) => void;
   onQuickAdd: (product: AutoPartProduct) => void;
   onToggleCompare?: (product: AutoPartProduct) => void;
+  onToggleWishlist?: (product: AutoPartProduct) => void;
 }
 
 const STOCK_LABELS: Record<
@@ -38,9 +40,11 @@ export function ProductCard({
   product,
   index = 0,
   isCompared = false,
+  isWishlisted = false,
   onSelect,
   onQuickAdd,
   onToggleCompare,
+  onToggleWishlist,
 }: ProductCardProps) {
   const stock = STOCK_LABELS[product.stockStatus];
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
@@ -95,11 +99,29 @@ export function ProductCard({
           </span>
         </div>
 
-        {/* Bottom Japanese nameplate */}
+        {/* Bottom Japanese nameplate & Wishlist Heart */}
         <div className="absolute right-3 bottom-2.5 left-3 z-20 flex items-end justify-between gap-2">
           <span className="font-jp text-xs font-bold text-amber-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
             {product.nameJp}
           </span>
+          {onToggleWishlist && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleWishlist(product);
+              }}
+              title={isWishlisted ? "Bỏ khỏi danh sách yêu thích" : "Lưu vào Yêu thích"}
+              aria-label={`Yêu thích ${product.nameVi}`}
+              className={`inline-flex cursor-pointer items-center justify-center rounded-full border p-1.5 backdrop-blur-md transition ${
+                isWishlisted
+                  ? "border-[#ff2e43] bg-[#e11d2e]/85 text-white shadow-[0_0_14px_rgba(255,46,67,0.75)]"
+                  : "border-white/20 bg-black/70 text-zinc-300 hover:border-[#ff4d5e] hover:text-[#ff4d5e]"
+              }`}
+            >
+              <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-white" : ""}`} />
+            </button>
+          )}
         </div>
 
         {/* Bottom razor crimson laser line on hover */}

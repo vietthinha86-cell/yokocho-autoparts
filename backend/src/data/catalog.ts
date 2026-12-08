@@ -4,6 +4,7 @@ import type {
   InstallationBookingRecord,
   OrderRecord,
   ProductReviewRecord,
+  RestockAlertRecord,
   SavedBuildRecord,
   VehicleBuildCombo,
   VehicleFitment,
@@ -642,5 +643,19 @@ export const DEFAULT_WARRANTY_CLAIMS: WarrantyClaimRecord[] = [
       "Xưởng Q.7 đã tiếp nhận miễn phí canh tiêu cự Laser 25m cho anh Quân — anh ghé ca 19:00 bất kỳ ngày nào trong tuần nhé!",
     createdAt: "2026-11-28T09:15:00.000Z",
     updatedAt: "2026-11-28T10:00:00.000Z",
+  },
+];
+
+export const DEFAULT_RESTOCK_ALERTS: RestockAlertRecord[] = [
+  {
+    id: "rst-seed-01",
+    productId: "tokyogarage-caliper-4pot",
+    productNameVi: "Cùm Phanh Nhôm Đúc 4-Piston Akachōchin Edition",
+    customerId: "cust-demo-minhquan",
+    customerName: "Minh Quân",
+    contact: "0909888777",
+    note: "Hàng về báo Zalo giúp mình lắp mâm 18 inch Civic RS nhé",
+    status: "waiting",
+    createdAt: "2026-12-01T14:20:00.000Z",
   },
 ];

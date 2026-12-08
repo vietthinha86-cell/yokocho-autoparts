@@ -8,6 +8,7 @@ import {
   DEFAULT_DEMO_ORDERS,
   DEFAULT_INSTALLATION_BOOKINGS,
   DEFAULT_PRODUCT_REVIEWS,
+  DEFAULT_RESTOCK_ALERTS,
   DEFAULT_SAVED_BUILDS,
   DEFAULT_VOUCHERS,
   DEFAULT_WARRANTY_CLAIMS,
@@ -434,10 +435,28 @@ export async function seedDatabase(externalPrisma?: PrismaClient): Promise<void>
     });
   }
 
+  for (const ra of DEFAULT_RESTOCK_ALERTS) {
+    await prisma.restockAlert.upsert({
+      where: { id: ra.id },
+      update: {},
+      create: {
+        id: ra.id,
+        productId: ra.productId,
+        productNameVi: ra.productNameVi,
+        customerId: ra.customerId ?? null,
+        customerName: ra.customerName,
+        contact: ra.contact,
+        note: ra.note ?? null,
+        status: ra.status,
+        createdAt: new Date(ra.createdAt),
+      },
+    });
+  }
+
   await syncRuntimeJsonSnapshot(prisma);
 
   console.log(
-    `==> Seeded ${AUTO_PARTS_CATALOG.length} products, ${VEHICLE_FITMENTS.length} fitments, ${VEHICLE_COMBOS.length} combos, ${DEFAULT_PRODUCT_REVIEWS.length} reviews, ${DEFAULT_VOUCHERS.length} vouchers, ${DEFAULT_INSTALLATION_BOOKINGS.length} bookings, ${DEFAULT_SAVED_BUILDS.length} saved builds, ${DEFAULT_WARRANTY_CLAIMS.length} warranty claims, demo customer, and admin '${adminUsername}'.`,
+    `==> Seeded ${AUTO_PARTS_CATALOG.length} products, ${VEHICLE_FITMENTS.length} fitments, ${VEHICLE_COMBOS.length} combos, ${DEFAULT_PRODUCT_REVIEWS.length} reviews, ${DEFAULT_VOUCHERS.length} vouchers, ${DEFAULT_INSTALLATION_BOOKINGS.length} bookings, ${DEFAULT_SAVED_BUILDS.length} saved builds, ${DEFAULT_WARRANTY_CLAIMS.length} warranty claims, ${DEFAULT_RESTOCK_ALERTS.length} restock alerts, demo customer, and admin '${adminUsername}'.`,
   );
 
   if (!externalPrisma) {
