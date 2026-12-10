@@ -57,7 +57,6 @@ export function CustomerReviewsSection({
   initialReviews,
   products,
   fixedProduct,
-  apiConnected,
 }: CustomerReviewsSectionProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [reviews] = useState<ProductReviewRecord[]>(initialReviews);
@@ -171,31 +170,25 @@ export function CustomerReviewsSection({
       className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
       {/* Header */}
-      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-red-800/45 pb-6 md:flex-row md:items-end">
+      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-end">
         <div>
-          <p className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#ff4d5e] uppercase">
-            <span>ẢNH XE LẮP THỰC TẾ &amp; ĐÁNH GIÁ</span>
-            <span className="font-jp text-zinc-500">実車レビュー</span>
+          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
+            Đánh giá từ khách hàng thực tế
           </p>
-          <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-[#f3ede8] sm:text-3xl">
+          <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-3xl">
             {fixedProduct
-              ? `Khách Đã Lắp ${fixedProduct.nameVi}`
-              : "Khách Hàng Đã Lên Đèn Tại Xưởng"}
+              ? `Khách đã lắp ${fixedProduct.nameVi}`
+              : "Ảnh thực tế & phản hồi từ chủ xe"}
           </h2>
           <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 border border-amber-500/60 bg-amber-950/50 px-2.5 py-1 font-mono font-bold text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#111114] px-2.5 py-1 font-mono font-semibold text-white">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
               <span>{averageRating.toFixed(1)} / 5.0</span>
             </span>
-            <span className="text-zinc-300">
-              {reviews.length} đánh giá đã duyệt •{" "}
-              <strong className="text-emerald-300">{verifiedCount} xác thực đơn hàng</strong>
+            <span className="text-zinc-400">
+              {reviews.length} đánh giá đã duyệt ·{" "}
+              <strong className="text-emerald-400">{verifiedCount} xác thực đơn hàng</strong>
             </span>
-            {!apiConnected && (
-              <span className="border border-zinc-700 bg-zinc-900/70 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
-                PREVIEW DATA
-              </span>
-            )}
           </div>
         </div>
 
@@ -203,23 +196,23 @@ export function CustomerReviewsSection({
           <button
             type="button"
             onClick={() => setOnlyWithPhoto((prev) => !prev)}
-            className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-medium transition ${
               onlyWithPhoto
-                ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                : "border-red-900/55 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                ? "border-white bg-white text-zinc-950"
+                : "border-white/12 bg-[#111114] text-zinc-300 hover:border-white/30 hover:text-white"
             }`}
           >
-            <Camera className="h-3.5 w-3.5 text-amber-300" />
-            <span>Chỉ Xem Có Ảnh Xe</span>
+            <Camera className="h-3.5 w-3.5" />
+            <span>Chỉ xem có ảnh</span>
           </button>
 
           <button
             type="button"
             onClick={() => setFormOpen((prev) => !prev)}
-            className="chamfer-sm inline-flex cursor-pointer items-center gap-1.5 bg-gradient-to-r from-[#b91c1c] to-[#ff2e43] px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(225,29,46,0.45)] transition hover:brightness-115"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#dc2626] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#b91c1c]"
           >
             <ImagePlus className="h-3.5 w-3.5" />
-            <span>{formOpen ? "Đóng Form Gửi Ảnh" : "Gửi Ảnh Xe & Đánh Giá"}</span>
+            <span>{formOpen ? "Đóng biểu mẫu" : "Gửi ảnh & đánh giá"}</span>
           </button>
         </div>
       </div>

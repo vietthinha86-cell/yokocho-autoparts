@@ -197,20 +197,19 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
       className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
       <ScrollRevealStage variant="rise">
-        <div className="flex flex-col justify-between gap-4 border-b border-red-800/45 pb-6 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-end">
           <div>
-            <p className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#ff4d5e] uppercase">
-              <Wrench className="h-3.5 w-3.5" />
-              <span>ĐẶT LỊCH KHOANG LẮP ĐẶT · GARAGE BAY RESERVATION</span>
-              <span className="font-jp text-zinc-500">夜間ピット予約</span>
+            <p className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
+              <Wrench className="h-3.5 w-3.5 text-[#dc2626]" />
+              <span>Đặt lịch lắp đặt tại xưởng</span>
             </p>
-            <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-[#f3ede8] sm:text-3xl">
-              Giữ Khoang Lên Đèn &amp; Canh Tiêu Cự Laser Tại Xưởng
+            <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-3xl">
+              Giữ khoang lên đèn &amp; canh tiêu cự Laser
             </h2>
           </div>
           <p className="max-w-md text-xs leading-relaxed text-zinc-400">
-            Mỗi khung giờ chỉ nhận tối đa <strong className="text-amber-300">2 xe/khoang</strong>{" "}
-            để kỹ thuật viên đi dây giắc zin tỉ mỉ và có ca <strong className="text-white">19:00 đêm</strong> test đường cắt trực tiếp ngoài trời.
+            Mỗi khung giờ nhận tối đa <strong className="text-zinc-200">2 xe/khoang</strong>{" "}
+            để kỹ thuật viên đi dây giắc zin tỉ mỉ, có ca <strong className="text-white">19:00 tối</strong> test đường cắt trực tiếp.
           </p>
         </div>
       </ScrollRevealStage>
@@ -220,10 +219,10 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
         <div className="space-y-6 lg:col-span-7">
           {/* 1. Branch Selector */}
           <ScrollRevealStage variant="rise">
-            <div className="yokocho-panel chamfer-md border border-red-900/50 p-5">
-              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-amber-300 uppercase">
-                <MapPin className="h-3.5 w-3.5 text-[#ff4d5e]" />
-                <span>1. Chọn Cơ Sở Xưởng Đêm</span>
+            <div className="yokocho-panel rounded-xl p-5">
+              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-300 uppercase">
+                <MapPin className="h-3.5 w-3.5 text-[#dc2626]" />
+                <span>1. Chọn cơ sở xưởng</span>
               </p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {GARAGE_BRANCH_OPTIONS.map((b) => {
@@ -233,15 +232,15 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       key={b.id}
                       type="button"
                       onClick={() => setBranch(b.id)}
-                      className={`chamfer-sm cursor-pointer border p-3.5 text-left transition ${
+                      className={`cursor-pointer rounded-lg border p-3.5 text-left transition ${
                         selected
-                          ? "border-red-400 bg-gradient-to-b from-red-950/80 to-[#14070b] shadow-[0_0_20px_rgba(225,29,46,0.35)]"
-                          : "border-red-900/45 bg-[#0c0508] hover:border-red-600/70"
+                          ? "border-white bg-white/[0.07]"
+                          : "border-white/10 bg-[#09090b] hover:border-white/25"
                       }`}
                     >
-                      <p className="font-display text-xs font-bold text-white">{b.name}</p>
+                      <p className="font-display text-xs font-semibold text-white">{b.name}</p>
                       <p className="mt-1 text-[11px] leading-snug text-zinc-400">{b.address}</p>
-                      <p className="mt-2 font-mono text-[10px] text-amber-300">{b.highlight}</p>
+                      <p className="mt-2 font-mono text-[10px] text-zinc-300">{b.highlight}</p>
                     </button>
                   );
                 })}
@@ -250,11 +249,11 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
           </ScrollRevealStage>
 
           {/* 2. Service Type */}
-          <ScrollRevealStage variant="prism" delayMs={80}>
-            <div className="yokocho-panel chamfer-md border border-red-900/50 p-5">
-              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-amber-300 uppercase">
-                <Sparkles className="h-3.5 w-3.5 text-[#ff4d5e]" />
-                <span>2. Chọn Hạng Mục Thi Công</span>
+          <ScrollRevealStage variant="rise" delayMs={60}>
+            <div className="yokocho-panel rounded-xl p-5">
+              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-300 uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-[#dc2626]" />
+                <span>2. Chọn hạng mục thi công</span>
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {INSTALLATION_SERVICE_OPTIONS.map((svc) => {

@@ -8,14 +8,16 @@
 }
 
 :root {
-  --bg-obsidian: #040204;
-  --bg-lacquer: #0a0508;
-  --bg-panel: #13090d;
-  --crimson: #e11d2e;
-  --crimson-bright: #ff2e43;
-  --amber-lantern: #f59e0b;
-  --washi-text: #f3ede8;
-  --ash-muted: #9e9196;
+  --bg-obsidian: #09090b;
+  --bg-lacquer: #0f0f12;
+  --bg-panel: #141418;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --crimson: #dc2626;
+  --crimson-bright: #ef4444;
+  --amber-lantern: #d97706;
+  --washi-text: #f4f4f5;
+  --ash-muted: #a1a1aa;
 }
 
 html {
@@ -28,417 +30,136 @@ body {
   background-color: var(--bg-obsidian);
   color: var(--washi-text);
   overflow-x: hidden;
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(225, 29, 46, 0.18), transparent 34%),
-    radial-gradient(circle at 88% 20%, rgba(245, 158, 11, 0.1), transparent 28%),
-    radial-gradient(circle at 50% 88%, rgba(225, 29, 46, 0.14), transparent 44%);
+  text-rendering: optimizeLegibility;
 }
 
-/* Crisp Shoji / Kumiko hairline grid */
+/* Clean neutral canvas (replaces legacy red grid clutter) */
 .kumiko-grid {
-  background-image:
-    linear-gradient(to right, rgba(225, 29, 46, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(225, 29, 46, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-color: var(--bg-obsidian);
 }
 
-/* Precision-cut JDM katana chamfer geometry */
+/* Architectural refined radii (replaces legacy sci-fi chamfer clip-paths site-wide) */
 .chamfer-sm {
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border-radius: 6px;
 }
 
 .chamfer-md {
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  border-radius: 10px;
 }
 
 .chamfer-card {
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  border-radius: 12px;
 }
 
-/* Razor-sharp Japanese lacquer panel with crimson atmospheric shadow */
+/* Clean carbon-slate architectural surface */
 .yokocho-panel {
-  background: linear-gradient(180deg, rgba(19, 9, 14, 0.97) 0%, rgba(7, 3, 6, 0.99) 100%);
-  border: 1px solid rgba(225, 29, 46, 0.34);
-  box-shadow:
-    0 24px 60px -22px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(255, 130, 140, 0.14),
-    inset 0 -1px 0 rgba(225, 29, 46, 0.12);
+  background-color: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.85);
 }
 
 .lantern-glow {
-  box-shadow:
-    0 0 38px rgba(225, 29, 46, 0.28),
-    inset 0 0 24px rgba(225, 29, 46, 0.1);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.9);
 }
 
 .lantern-card {
   position: relative;
-  background: linear-gradient(180deg, rgba(20, 9, 14, 0.98) 0%, rgba(7, 3, 5, 0.99) 100%);
-  border: 1px solid rgba(225, 29, 46, 0.32);
-  box-shadow:
-    0 18px 42px -18px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 120, 130, 0.12);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease,
-    box-shadow 280ms ease;
+  background-color: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms ease;
 }
 
 .lantern-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(255, 46, 67, 0.85);
-  box-shadow:
-    0 22px 54px -14px rgba(225, 29, 46, 0.5),
-    0 0 32px rgba(225, 29, 46, 0.24),
-    inset 0 1px 0 rgba(255, 180, 185, 0.22);
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.95);
 }
 
-/* Crisp photograph grading for darker, sharper midnight gloss */
+/* Natural photograph fidelity (no oversaturated filter) */
 .photo-razor {
-  filter: contrast(1.1) saturate(1.16) brightness(1.03);
+  filter: none;
 }
 
-/* Vertical Japanese alley signboard text */
+/* Vertical Japanese label utility */
 .vertical-jp {
   writing-mode: vertical-rl;
   text-orientation: upright;
 }
 
-/* Japanese Noren curtain shadow notch */
-.noren-panel {
-  background: linear-gradient(180deg, #1b070d 0%, #0b0306 86%, rgba(225, 29, 46, 0.38) 100%);
-  border-left: 1px solid rgba(225, 29, 46, 0.35);
-  border-right: 1px solid rgba(225, 29, 46, 0.35);
-  border-bottom: 2px solid rgba(255, 46, 67, 0.72);
-  box-shadow:
-    0 16px 28px -8px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 110, 120, 0.15);
-}
-
+/* Subtle breathing indicator only when needed */
 @keyframes lanternSway {
   0%,
   100% {
-    transform: rotate(-2.5deg);
+    transform: rotate(-1.5deg);
   }
   50% {
-    transform: rotate(2.5deg);
+    transform: rotate(1.5deg);
   }
 }
 
 .animate-lantern-sway {
   transform-origin: top center;
-  animation: lanternSway 4.8s ease-in-out infinite;
+  animation: lanternSway 6s ease-in-out infinite;
 }
 
-@keyframes lanternBreath {
-  0%,
-  100% {
-    opacity: 0.92;
-    filter: brightness(1) drop-shadow(0 0 14px rgba(225, 29, 46, 0.65));
-  }
-  45% {
-    opacity: 1;
-    filter: brightness(1.18) drop-shadow(0 0 24px rgba(255, 55, 72, 0.95));
-  }
-  70% {
-    opacity: 0.84;
-    filter: brightness(0.95) drop-shadow(0 0 12px rgba(245, 158, 11, 0.55));
-  }
+.animate-lantern-breath,
+.neon-flicker,
+.animate-mist,
+.animate-hero-cinema,
+.animate-ken-a,
+.animate-ken-b,
+.animate-ken-c,
+.animate-blade-sweep,
+.animate-seq-scan,
+.animate-optic-pulse,
+.animate-chroma-burst,
+.animate-prism-sweep,
+.animate-orbit-slow,
+.animate-orbit-reverse {
+  animation: none;
 }
 
-.animate-lantern-breath {
-  animation: lanternBreath 3.4s ease-in-out infinite;
-}
-
-@keyframes neonFlicker {
-  0%,
-  19%,
-  21%,
-  23%,
-  25%,
-  54%,
-  56%,
-  100% {
-    opacity: 1;
-    text-shadow:
-      0 0 10px rgba(255, 46, 67, 0.95),
-      0 0 26px rgba(225, 29, 46, 0.65);
-  }
-  20%,
-  24%,
-  55% {
-    opacity: 0.58;
-    text-shadow: 0 0 4px rgba(225, 29, 46, 0.35);
-  }
-}
-
-.neon-flicker {
-  animation: neonFlicker 6.5s infinite;
-}
-
-@keyframes mistDrift {
-  0% {
-    transform: translateX(-6%) translateY(0);
-    opacity: 0.38;
-  }
-  50% {
-    transform: translateX(6%) translateY(-8px);
-    opacity: 0.68;
-  }
-  100% {
-    transform: translateX(-6%) translateY(0);
-    opacity: 0.38;
-  }
-}
-
-.animate-mist {
-  animation: mistDrift 12s ease-in-out infinite;
-}
-
-/* Smooth living Cinemagraph Ken Burns variants */
-@keyframes heroCinemagraph {
-  0% {
-    transform: scale(1.03) translate3d(0%, 0%, 0);
-  }
-  50% {
-    transform: scale(1.095) translate3d(-1.4%, -0.8%, 0);
-  }
-  100% {
-    transform: scale(1.03) translate3d(0%, 0%, 0);
-  }
-}
-
-.animate-hero-cinema {
-  animation: heroCinemagraph 18s ease-in-out infinite;
-  will-change: transform;
-}
-
-@keyframes kenBurnsA {
-  0% {
-    transform: scale(1.02) translate3d(0%, 0%, 0);
-  }
-  50% {
-    transform: scale(1.11) translate3d(-1.8%, -1.2%, 0);
-  }
-  100% {
-    transform: scale(1.02) translate3d(0%, 0%, 0);
-  }
-}
-
-@keyframes kenBurnsB {
-  0% {
-    transform: scale(1.09) translate3d(-1.5%, 0.8%, 0);
-  }
-  50% {
-    transform: scale(1.02) translate3d(1.6%, -1%, 0);
-  }
-  100% {
-    transform: scale(1.09) translate3d(-1.5%, 0.8%, 0);
-  }
-}
-
-@keyframes kenBurnsC {
-  0% {
-    transform: scale(1.04) translate3d(1.2%, -0.8%, 0);
-  }
-  50% {
-    transform: scale(1.12) translate3d(-1.4%, 1%, 0);
-  }
-  100% {
-    transform: scale(1.04) translate3d(1.2%, -0.8%, 0);
-  }
-}
-
-.animate-ken-a {
-  animation: kenBurnsA 13s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-ken-b {
-  animation: kenBurnsB 15s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-ken-c {
-  animation: kenBurnsC 14s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Katana chrome/laser diagonal blade light sweep */
-@keyframes bladeSweep {
-  0%,
-  55% {
-    transform: translateX(-160%) skewX(-24deg);
-    opacity: 0;
-  }
-  65% {
-    opacity: 0.75;
-  }
-  88% {
-    transform: translateX(220%) skewX(-24deg);
-    opacity: 0;
-  }
-  100% {
-    transform: translateX(220%) skewX(-24deg);
-    opacity: 0;
-  }
-}
-
-.animate-blade-sweep {
-  animation: bladeSweep 5.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
-}
-
-/* Sequential LED tail-light scanning wave */
-@keyframes seqScan {
-  0% {
-    transform: translate(-55%, 55%) scale(0.9);
-    opacity: 0.15;
-  }
-  45% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translate(55%, -55%) scale(1.08);
-    opacity: 0.15;
-  }
-}
-
-.animate-seq-scan {
-  animation: seqScan 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Pulsing high-intensity optic lens / fog core flare */
-@keyframes opticPulse {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 0.92;
-    transform: scale(1.07);
-  }
-}
-
-.animate-optic-pulse {
-  animation: opticPulse 2.8s ease-in-out infinite;
-}
-
-/* Simulator live headlight breathing & wet road reflection shimmer */
+/* Subtle headlight road shimmer only inside RainBeamSimulator */
 @keyframes roadShimmer {
   0%,
   100% {
-    opacity: 0.72;
-    transform: scaleY(1) translateY(0);
+    opacity: 0.88;
   }
   50% {
     opacity: 1;
-    transform: scaleY(1.04) translateY(-2px);
   }
 }
 
 .animate-road-shimmer {
-  animation: roadShimmer 2.6s ease-in-out infinite;
+  animation: roadShimmer 3.2s ease-in-out infinite;
 }
 
-/* Crisp scanline micro-texture (very subtle) */
 .hud-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 1px,
-    transparent 1px,
-    transparent 4px
-  );
+  background-image: none;
 }
 
-/* Spatial WebGL-inspired Chromatic RGB Split & Prism Flash Transition */
-@keyframes chromaPrismShift {
-  0% {
-    filter: drop-shadow(-4px 0 0 rgba(255, 46, 67, 0.85))
-      drop-shadow(4px 0 0 rgba(56, 189, 248, 0.85))
-      contrast(1.22)
-      brightness(1.12);
-    transform: scale(1.015);
-  }
-  45% {
-    filter: drop-shadow(3px 0 0 rgba(245, 158, 11, 0.7))
-      drop-shadow(-3px 0 0 rgba(59, 130, 246, 0.7))
-      contrast(1.14);
-    transform: scale(1.006);
-  }
-  100% {
-    filter: none;
-    transform: scale(1);
-  }
-}
-
-.animate-chroma-burst {
-  animation: chromaPrismShift 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes prismFlashSweep {
-  0% {
-    transform: translateX(-110%) skewX(-18deg);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translateX(130%) skewX(-18deg);
-    opacity: 0;
-  }
-}
-
-.animate-prism-sweep {
-  animation: prismFlashSweep 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes orbitSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-orbit-slow {
-  animation: orbitSlow 22s linear infinite;
-}
-
-.animate-orbit-reverse {
-  animation: orbitSlow 16s linear infinite reverse;
-}
-
-/* Scroll-Triggered Spatial Reveal & Optical Focus Stages */
+/* Subtle, restrained scroll reveal (no blur or jarring scale) */
 .scroll-stage {
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scroll-stage-rise {
-  opacity: 0;
-  transform: translate3d(0, 26px, 0);
-}
-
-.scroll-stage-iris {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.97);
-  filter: blur(2px);
-}
-
+.scroll-stage-rise,
+.scroll-stage-iris,
 .scroll-stage-prism {
   opacity: 0;
-  transform: translate3d(0, 28px, 0) scale(0.985);
+  transform: translate3d(0, 14px, 0);
 }
 
 .scroll-stage-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: none;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -448,24 +169,10 @@ body {
   .scroll-stage-prism {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
   }
   .animate-lantern-sway,
-  .animate-lantern-breath,
-  .animate-mist,
-  .animate-hero-cinema,
-  .animate-ken-a,
-  .animate-ken-b,
-  .animate-ken-c,
-  .animate-blade-sweep,
-  .animate-seq-scan,
-  .animate-optic-pulse,
-  .animate-road-shimmer,
-  .animate-chroma-burst,
-  .animate-prism-sweep,
-  .animate-orbit-slow,
-  .animate-orbit-reverse {
+  .animate-road-shimmer {
     animation: none;
   }
 }

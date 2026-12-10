@@ -161,22 +161,21 @@ export function RainBeamSimulator({
   return (
     <section
       id="simulator"
-      className="border-y border-red-800/45 bg-[#040203] py-16"
+      className="border-y border-white/[0.08] bg-[#0b0b0e] py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollRevealStage variant="rise">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#ff4d5e] uppercase">
-                <span>PHÒNG THỬ ÁNH SÁNG LIVE</span>
-                <span className="font-jp text-zinc-500">夜間テスト</span>
+              <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
+                Mô phỏng quang học thực tế
               </p>
-              <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-[#f3ede8] sm:text-3xl">
-                Trải Nghiệm Rọi Đèn Xuyên Con Hẻm Mưa Đêm
+              <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-3xl">
+                So sánh dải nhiệt màu 3000K / 4300K / 6000K dưới mưa đêm
               </h2>
             </div>
-            <p className="max-w-md text-sm text-zinc-300">
-              Kéo thanh gạt để đối chiếu <span className="font-semibold text-amber-300">Halogen Zin 35W</span>{" "}
+            <p className="max-w-md text-sm text-zinc-400">
+              Kéo thanh gạt để đối chiếu <span className="font-medium text-zinc-200">Halogen Zin 35W</span>{" "}
               với đường cắt Bi-LED Laser thực tế, hoặc bấm{" "}
               <span className="font-bold text-sky-300">Đá Pha Laser (+80W)</span>.
             </p>

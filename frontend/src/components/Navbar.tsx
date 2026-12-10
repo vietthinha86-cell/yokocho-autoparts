@@ -1,10 +1,9 @@
 "use client";
 
-import { Bot, ShoppingBag, Sparkles, User, UserCheck, Wifi, WifiOff } from "lucide-react";
+import { MessageSquare, ShoppingBag, User, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCustomerSession } from "@/lib/useCustomerSession";
-import { ChochinLantern } from "./ChochinLantern";
 
 interface NavbarProps {
   cartCount: number;
@@ -13,7 +12,7 @@ interface NavbarProps {
   onOpenAi?: () => void;
 }
 
-export function Navbar({ cartCount, apiConnected, onOpenCart, onOpenAi }: NavbarProps) {
+export function Navbar({ cartCount, onOpenCart, onOpenAi }: NavbarProps) {
   const { customer } = useCustomerSession();
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
@@ -46,123 +45,105 @@ export function Navbar({ cartCount, apiConnected, onOpenCart, onOpenAi }: Navbar
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-red-800/45 bg-[#060305]/88 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#09090b]/90 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        {/* Clean Japanese Brand Mark */}
         <a href="#top" className="group flex items-center gap-3">
-          <ChochinLantern kanji="灯" size="sm" sway={false} />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display text-base font-bold tracking-[0.14em] text-[#f3ede8] transition-colors group-hover:text-[#ff4d5e] sm:text-lg">
-                AKARI YOKOCHO
-              </span>
-              <span className="font-jp hidden border border-red-700/60 bg-red-950/70 px-1.5 py-0.5 text-[10px] font-bold text-red-300 sm:inline-block">
-                赤灯
-              </span>
-            </div>
-            <p className="font-sans text-[11px] font-medium tracking-[0.06em] text-zinc-400">
-              Quang học &amp; Phụ tùng ô tô JDM
-            </p>
+          <span
+            aria-hidden="true"
+            className="font-jp flex h-8 w-8 items-center justify-center rounded-md bg-[#dc2626] text-sm font-black text-white transition-colors group-hover:bg-[#ef4444]"
+          >
+            赤
+          </span>
+          <div className="leading-none">
+            <span className="font-display block text-[15px] font-bold tracking-[0.12em] text-white">
+              AKARI YOKOCHO
+            </span>
+            <span className="mt-1 block text-[11px] font-medium text-zinc-400">
+              Automotive Optics &amp; JDM Parts
+            </span>
           </div>
         </a>
 
-        <nav className="hidden items-center gap-4 text-[13px] font-medium text-zinc-200 lg:flex xl:gap-5">
-          <a href="#fitment" className="transition-colors hover:text-[#ff4d5e]">
-            Tra Cứu Xe
+        {/* Unified, Restrained Navigation */}
+        <nav className="hidden items-center gap-6 text-[13px] font-medium text-zinc-400 lg:flex">
+          <a href="#catalog" className="transition-colors hover:text-white">
+            Sản phẩm
           </a>
-          <a href="#catalog" className="transition-colors hover:text-[#ff4d5e]">
-            Kệ Hàng
-          </a>
-          <Link
-            href="/build-xe"
-            className="font-semibold text-amber-300 transition-colors hover:text-amber-200"
-          >
-            Build Xe Đêm
+          <Link href="/build-xe" className="transition-colors hover:text-white">
+            Phối xe
           </Link>
-          <a href="#simulator" className="flex items-center gap-1 transition-colors hover:text-amber-300">
-            <Sparkles className="h-3.5 w-3.5 text-[#ff2e43]" />
-            Thử Đèn
+          <a href="#simulator" className="transition-colors hover:text-white">
+            Thử ánh sáng
           </a>
-          <Link href="/cam-nang" className="transition-colors hover:text-[#ff4d5e]">
-            Cẩm Nang
+          <Link href="/cam-nang" className="transition-colors hover:text-white">
+            Cẩm nang
           </Link>
-          <a href="#booking" className="transition-colors hover:text-amber-300">
-            Đặt Lịch
+          <a href="#booking" className="transition-colors hover:text-white">
+            Đặt lịch xưởng
           </a>
-          <Link href="/bao-hanh" className="transition-colors hover:text-emerald-300">
-            Bảo Hành
+          <Link href="/bao-hanh" className="transition-colors hover:text-white">
+            Bảo hành
           </Link>
-          <a href="#order-lookup" className="transition-colors hover:text-[#ff4d5e]">
-            Tra Đơn
+          <a href="#order-lookup" className="transition-colors hover:text-white">
+            Tra đơn
           </a>
         </nav>
 
-        <div className="flex items-center gap-3">
-          <div
-            title={
-              apiConnected
-                ? "Hệ thống kho đơn đang trực tuyến"
-                : "Đang chạy chế độ xem trước"
-            }
-            className={`chamfer-sm hidden items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-semibold sm:flex ${
-              apiConnected
-                ? "border-emerald-700/65 bg-emerald-950/50 text-emerald-300"
-                : "border-amber-700/65 bg-amber-950/50 text-amber-300"
-            }`}
-          >
-            {apiConnected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-            <span>{apiConnected ? "ONLINE" : "PREVIEW"}</span>
-          </div>
-
+        {/* Clean Action Controls */}
+        <div className="flex items-center gap-2.5">
           {onOpenAi && (
             <button
               type="button"
               onClick={onOpenAi}
-              className="chamfer-sm hidden cursor-pointer items-center gap-1.5 border border-amber-500/70 bg-amber-950/35 px-3 py-2 text-xs font-bold text-amber-200 transition hover:border-amber-400 hover:bg-amber-950/65 lg:inline-flex"
+              className="hidden cursor-pointer items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white xl:inline-flex"
             >
-              <Bot className="h-3.5 w-3.5 text-amber-300" />
-              <span>AI Thợ Đêm</span>
+              <MessageSquare className="h-3.5 w-3.5 text-zinc-400" />
+              <span>Tư vấn kỹ thuật</span>
             </button>
           )}
 
           {customer ? (
             <Link
               href="/tai-khoan"
-              className="chamfer-sm inline-flex items-center gap-1.5 border border-emerald-600/60 bg-emerald-950/35 px-3 py-2 text-xs font-bold text-emerald-200 transition hover:border-emerald-400 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.08]"
               title={`Tài khoản ${customer.fullName}`}
             >
-              <UserCheck className="h-3.5 w-3.5 text-emerald-300" />
+              <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
               <span className="max-w-24 truncate">{customer.fullName}</span>
             </Link>
           ) : (
             <Link
               href="/dang-nhap"
-              className="chamfer-sm inline-flex items-center gap-1.5 border border-red-900/60 bg-[#14070b] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-red-400 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-transparent px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white"
             >
-              <User className="h-3.5 w-3.5 text-[#ff4d5e]" />
-              <span className="hidden sm:inline">Đăng Nhập</span>
+              <User className="h-3.5 w-3.5 text-zinc-400" />
+              <span className="hidden sm:inline">Đăng nhập</span>
             </Link>
           )}
 
           <button
             type="button"
             onClick={onOpenCart}
-            className="chamfer-sm relative inline-flex cursor-pointer items-center gap-2 border border-red-500/75 bg-gradient-to-b from-red-950/90 to-[#14060a] px-3.5 py-2 text-sm font-semibold text-[#f3ede8] shadow-[0_0_20px_rgba(225,29,46,0.35)] transition hover:border-red-400 hover:shadow-[0_0_28px_rgba(255,46,67,0.6)]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#dc2626] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#b91c1c]"
           >
-            <ShoppingBag className="h-4 w-4 text-[#ff4d5e]" />
-            <span>Giỏ Hàng</span>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center bg-[#e11d2e] px-1.5 font-mono text-xs font-bold text-white">
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>Giỏ hàng</span>
+            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded bg-black/25 px-1 font-mono text-[11px] font-bold">
               {cartCount}
             </span>
           </button>
         </div>
       </div>
+
+      {/* Minimal 1px scroll reading indicator */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] overflow-hidden bg-transparent"
       >
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-[#ff2e43] via-amber-400 to-[#ff2e43] shadow-[0_0_12px_#ff2e43]"
+          className="h-full w-full origin-left scale-x-0 bg-[#dc2626]/85"
         />
       </div>
     </header>

@@ -94,19 +94,16 @@ export function OrderLookup({ lastOrderCode }: OrderLookupProps) {
       <ScrollRevealStage variant="prism">
         <div className="grid gap-6 lg:grid-cols-12">
         {/* Order Lookup Card */}
-        <div className="yokocho-panel chamfer-md relative p-6 lg:col-span-6">
-          <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-[#ff2e43]" />
-          <span className="pointer-events-none absolute right-0 bottom-0 h-2.5 w-2.5 border-r border-b border-[#ff2e43]" />
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-red-400 uppercase">
-            <PackageSearch className="h-3.5 w-3.5" />
-            <span>TRA CỨU ĐƠN HÀNG</span>
-            <span className="font-jp text-zinc-500">注文追跡</span>
+        <div className="yokocho-panel relative rounded-xl p-6 lg:col-span-6">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-zinc-400 uppercase">
+            <PackageSearch className="h-3.5 w-3.5 text-[#dc2626]" />
+            <span>Tra cứu đơn hàng</span>
           </div>
           <h2 className="font-display mt-1.5 text-xl leading-snug font-bold tracking-[-0.015em] text-white">
-            Kiểm Tra Trạng Thái Đơn Phụ Tùng
+            Kiểm tra trạng thái đơn phụ tùng
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-400">
-            Nhập mã đơn <span className="font-mono text-amber-300">YKC-...</span> sau khi đặt hàng
+            Nhập mã đơn <span className="font-mono text-zinc-200">YKC-...</span> sau khi đặt hàng
             để theo dõi tiến độ đóng gói, kiểm giắc và giao nhận.
           </p>
 
@@ -116,14 +113,14 @@ export function OrderLookup({ lastOrderCode }: OrderLookupProps) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Ví dụ: YKC-8492-A1B2"
-              className="flex-1 border border-red-900/55 bg-[#090406] px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="flex-1 rounded-md border border-white/10 bg-[#09090b] px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-white/30 focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading}
-              className="chamfer-sm cursor-pointer bg-gradient-to-r from-[#c81628] to-[#ff2e43] px-4 py-2.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(225,29,46,0.45)] transition hover:brightness-115 disabled:opacity-50"
+              className="cursor-pointer rounded-md bg-[#dc2626] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#b91c1c] disabled:opacity-50"
             >
-              {loading ? "Đang tìm..." : "Tra Cứu"}
+              {loading ? "Đang tìm..." : "Tra cứu"}
             </button>
           </form>
 
