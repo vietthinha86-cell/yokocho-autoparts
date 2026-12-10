@@ -95,16 +95,12 @@ export function OrderLookup({ lastOrderCode }: OrderLookupProps) {
         <div className="grid gap-6 lg:grid-cols-12">
         {/* Order Lookup Card */}
         <div className="yokocho-panel relative rounded-xl p-6 lg:col-span-6">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-zinc-400 uppercase">
-            <PackageSearch className="h-3.5 w-3.5 text-[#dc2626]" />
+          <h2 className="font-display flex items-center gap-2 text-lg font-bold tracking-tight text-white">
+            <PackageSearch className="h-4 w-4 text-[#dc2626]" />
             <span>Tra cứu đơn hàng</span>
-          </div>
-          <h2 className="font-display mt-1.5 text-xl leading-snug font-bold tracking-[-0.015em] text-white">
-            Kiểm tra trạng thái đơn phụ tùng
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-400">
-            Nhập mã đơn <span className="font-mono text-zinc-200">YKC-...</span> sau khi đặt hàng
-            để theo dõi tiến độ đóng gói, kiểm giắc và giao nhận.
+          <p className="mt-1 font-mono text-xs text-zinc-400">
+            Nhập mã đơn YKC-... để xem tiến độ giao nhận.
           </p>
 
           <form onSubmit={handleSearch} className="mt-4 flex gap-2">
@@ -240,35 +236,29 @@ export function OrderLookup({ lastOrderCode }: OrderLookupProps) {
           })()}
         </div>
 
-        {/* Customer Night Garage Support & Warranty Card */}
-        <div className="yokocho-panel chamfer-md relative p-6 lg:col-span-6">
-          <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-amber-400/90" />
-          <span className="pointer-events-none absolute right-0 bottom-0 h-2.5 w-2.5 border-r border-b border-amber-400/90" />
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-amber-400 uppercase">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>HẬU MÃI XƯỞNG ĐÊM</span>
-            <span className="font-jp text-zinc-500">夜間保証</span>
-          </div>
-          <h2 className="font-display mt-1.5 text-xl leading-snug font-bold tracking-[-0.015em] text-white">
-            Cam Kết Lắp Đặt &amp; Bảo Hành Độc Quyền
+        {/* Compact Policy & Warranty Card */}
+        <div className="yokocho-panel rounded-xl p-6 lg:col-span-6">
+          <h2 className="font-display flex items-center gap-2 text-lg font-bold tracking-tight text-white">
+            <ShieldCheck className="h-4 w-4 text-[#dc2626]" />
+            <span>Tiêu chuẩn kỹ thuật &amp; Hậu mãi</span>
           </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="border border-red-900/35 bg-[#0c0609] p-3.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-red-300">
-                <Wrench className="h-4 w-4" />
-                <span>Kiểm Giắc Theo Đời Xe</span>
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <div className="rounded-lg border border-white/[0.08] bg-[#09090b] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <Wrench className="h-3.5 w-3.5 text-zinc-400" />
+                <span>Kiểm giắc trước khi giao</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                Xác nhận đúng chân H4/H7/H11/Bi-Gầm trước khi giao. Hỗ trợ lắp đêm hoặc ship COD kiểm hàng.
+              <p className="mt-1 text-xs text-zinc-400">
+                Đúng chân H4 / H7 / H11 / Bi-Gầm · COD kiểm hàng.
               </p>
             </div>
-            <div className="border border-red-900/35 bg-[#0c0609] p-3.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
-                <ShieldCheck className="h-4 w-4" />
-                <span>Bảo Hành 1 Đổi 1 (36 Tháng)</span>
+            <div className="rounded-lg border border-white/[0.08] bg-[#09090b] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
+                <span>Bảo hành 1 đổi 1 (36 tháng)</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                Đổi mới ngay nếu lỗi chip LED, quạt tản nhiệt hoặc hấp hơi nước. Freeship từ 3.000.000₫.
+              <p className="mt-1 text-xs text-zinc-400">
+                Lỗi LED, quạt, hấp hơi đổi mới · Freeship từ 3tr.
               </p>
             </div>
           </div>

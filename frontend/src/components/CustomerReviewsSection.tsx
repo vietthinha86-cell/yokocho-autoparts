@@ -44,9 +44,8 @@ function RatingStars({ value, size = "sm" }: { value: number; size?: "sm" | "md"
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
-          className={`${iconCls} ${
-            star <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-zinc-600"
-          }`}
+          className={`${iconCls} ${star <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-zinc-600"
+            }`}
         />
       ))}
     </span>
@@ -170,24 +169,18 @@ export function CustomerReviewsSection({
       className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
       {/* Header */}
-      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-end">
-        <div>
-          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
-            Đánh giá từ khách hàng thực tế
-          </p>
-          <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-3xl">
-            {fixedProduct
-              ? `Khách đã lắp ${fixedProduct.nameVi}`
-              : "Ảnh thực tế & phản hồi từ chủ xe"}
+      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-5 md:flex-row md:items-end">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+            {fixedProduct ? `Đánh giá ${fixedProduct.nameVi}` : "Đánh giá khách hàng"}
           </h2>
-          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#111114] px-2.5 py-1 font-mono font-semibold text-white">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <span>{averageRating.toFixed(1)} / 5.0</span>
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#111114] px-2 py-0.5 font-mono font-semibold text-white">
+              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              {averageRating.toFixed(1)}
             </span>
-            <span className="text-zinc-400">
-              {reviews.length} đánh giá đã duyệt ·{" "}
-              <strong className="text-emerald-400">{verifiedCount} xác thực đơn hàng</strong>
+            <span className="font-mono text-zinc-500">
+              {reviews.length} đánh giá · {verifiedCount} đã mua
             </span>
           </div>
         </div>
@@ -196,11 +189,10 @@ export function CustomerReviewsSection({
           <button
             type="button"
             onClick={() => setOnlyWithPhoto((prev) => !prev)}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-medium transition ${
-              onlyWithPhoto
-                ? "border-white bg-white text-zinc-950"
-                : "border-white/12 bg-[#111114] text-zinc-300 hover:border-white/30 hover:text-white"
-            }`}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-medium transition ${onlyWithPhoto
+              ? "border-white bg-white text-zinc-950"
+              : "border-white/12 bg-[#111114] text-zinc-300 hover:border-white/30 hover:text-white"
+              }`}
           >
             <Camera className="h-3.5 w-3.5" />
             <span>Chỉ xem có ảnh</span>
@@ -298,11 +290,10 @@ export function CustomerReviewsSection({
                   key={opt.value}
                   type="button"
                   onClick={() => setBeamMode(opt.value)}
-                  className={`cursor-pointer border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition ${
-                    beamMode === opt.value
-                      ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                      : "border-red-900/50 bg-[#0d0508] text-zinc-400 hover:border-red-500"
-                  }`}
+                  className={`cursor-pointer border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition ${beamMode === opt.value
+                    ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                    : "border-red-900/50 bg-[#0d0508] text-zinc-400 hover:border-red-500"
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -322,11 +313,10 @@ export function CustomerReviewsSection({
                   aria-label={`Chọn ${star} sao`}
                 >
                   <Star
-                    className={`h-5 w-5 ${
-                      star <= rating
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-zinc-600"
-                    }`}
+                    className={`h-5 w-5 ${star <= rating
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-zinc-600"
+                      }`}
                   />
                 </button>
               ))}
@@ -417,11 +407,10 @@ export function CustomerReviewsSection({
 
           {submitMessage && (
             <div
-              className={`sm:col-span-2 border p-3 text-xs ${
-                submitMessage.type === "success"
-                  ? "border-emerald-600/70 bg-emerald-950/60 text-emerald-200"
-                  : "border-red-600/70 bg-red-950/60 text-red-200"
-              }`}
+              className={`sm:col-span-2 border p-3 text-xs ${submitMessage.type === "success"
+                ? "border-emerald-600/70 bg-emerald-950/60 text-emerald-200"
+                : "border-red-600/70 bg-red-950/60 text-red-200"
+                }`}
             >
               {submitMessage.text}
             </div>
@@ -448,76 +437,76 @@ export function CustomerReviewsSection({
                 <article
                   className="lantern-card chamfer-card flex flex-col overflow-hidden"
                 >
-                {review.photoUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setLightboxReview(review)}
-                    className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden border-b border-red-900/45 bg-black text-left"
-                  >
-                    <Image
-                      src={review.photoUrl}
-                      alt={`${review.vehicleInfo} — ${review.title}`}
-                      fill
-                      unoptimized={!review.photoUrl.startsWith("/")}
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080305] via-transparent to-black/35" />
-                    <div className="absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
-                      {review.beamMode && (
-                        <span className="border border-amber-400/70 bg-black/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300 uppercase">
-                          {review.beamMode}
+                  {review.photoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setLightboxReview(review)}
+                      className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden border-b border-red-900/45 bg-black text-left"
+                    >
+                      <Image
+                        src={review.photoUrl}
+                        alt={`${review.vehicleInfo} — ${review.title}`}
+                        fill
+                        unoptimized={!review.photoUrl.startsWith("/")}
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080305] via-transparent to-black/35" />
+                      <div className="absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
+                        {review.beamMode && (
+                          <span className="border border-amber-400/70 bg-black/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300 uppercase">
+                            {review.beamMode}
+                          </span>
+                        )}
+                        <span className="border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] text-zinc-200">
+                          Phóng to ảnh
                         </span>
-                      )}
-                      <span className="border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] text-zinc-200">
-                        Phóng to ảnh
-                      </span>
-                    </div>
-                  </button>
-                )}
+                      </div>
+                    </button>
+                  )}
 
-                <div className="flex flex-1 flex-col justify-between p-4 text-xs">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <RatingStars value={review.rating} />
-                      {review.verifiedPurchase && (
-                        <span className="inline-flex items-center gap-1 border border-emerald-600/65 bg-emerald-950/60 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
-                          <CheckCircle2 className="h-3 w-3" />
-                          <span>ĐÃ MUA</span>
+                  <div className="flex flex-1 flex-col justify-between p-4 text-xs">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <RatingStars value={review.rating} />
+                        {review.verifiedPurchase && (
+                          <span className="inline-flex items-center gap-1 border border-emerald-600/65 bg-emerald-950/60 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>ĐÃ MUA</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="font-display mt-2.5 text-sm leading-snug font-bold text-white">
+                        {review.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                        {review.comment}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 space-y-2 border-t border-red-900/40 pt-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-zinc-100">{review.customerName}</span>
+                        <span className="font-mono text-[10px] text-zinc-500">
+                          {new Date(review.createdAt).toLocaleDateString("vi-VN")}
                         </span>
+                      </div>
+                      <p className="flex items-center gap-1.5 font-mono text-[11px] text-amber-300">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#ff4d5e]" />
+                        <span className="truncate">{review.vehicleInfo}</span>
+                      </p>
+                      {!fixedProduct && linkedProduct && (
+                        <Link
+                          href={`/san-pham/${linkedProduct.slug}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:text-white hover:underline"
+                        >
+                          <Sparkles className="h-3 w-3 text-amber-400" />
+                          <span className="truncate">{linkedProduct.nameVi}</span>
+                        </Link>
                       )}
                     </div>
-
-                    <h3 className="font-display mt-2.5 text-sm leading-snug font-bold text-white">
-                      {review.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                      {review.comment}
-                    </p>
                   </div>
-
-                  <div className="mt-4 space-y-2 border-t border-red-900/40 pt-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-zinc-100">{review.customerName}</span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {new Date(review.createdAt).toLocaleDateString("vi-VN")}
-                      </span>
-                    </div>
-                    <p className="flex items-center gap-1.5 font-mono text-[11px] text-amber-300">
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#ff4d5e]" />
-                      <span className="truncate">{review.vehicleInfo}</span>
-                    </p>
-                    {!fixedProduct && linkedProduct && (
-                      <Link
-                        href={`/san-pham/${linkedProduct.slug}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:text-white hover:underline"
-                      >
-                        <Sparkles className="h-3 w-3 text-amber-400" />
-                        <span className="truncate">{linkedProduct.nameVi}</span>
-                      </Link>
-                    )}
-                  </div>
-                </div>
                 </article>
               </ScrollRevealStage>
             );

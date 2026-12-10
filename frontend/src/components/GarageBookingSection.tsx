@@ -9,7 +9,6 @@ import {
   MoonStar,
   Sparkles,
   UserCheck,
-  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -197,34 +196,27 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
       className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
       <ScrollRevealStage variant="rise">
-        <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-end">
-          <div>
-            <p className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
-              <Wrench className="h-3.5 w-3.5 text-[#dc2626]" />
-              <span>Đặt lịch lắp đặt tại xưởng</span>
-            </p>
-            <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-3xl">
-              Giữ khoang lên đèn &amp; canh tiêu cự Laser
-            </h2>
-          </div>
-          <p className="max-w-md text-xs leading-relaxed text-zinc-400">
-            Mỗi khung giờ nhận tối đa <strong className="text-zinc-200">2 xe/khoang</strong>{" "}
-            để kỹ thuật viên đi dây giắc zin tỉ mỉ, có ca <strong className="text-white">19:00 tối</strong> test đường cắt trực tiếp.
+        <div className="flex flex-col justify-between gap-2 border-b border-white/[0.08] pb-5 md:flex-row md:items-end">
+          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+            Đặt lịch lắp đặt
+          </h2>
+          <p className="font-mono text-xs text-zinc-400">
+            Tối đa 2 xe/khoang · Có ca 19:00 test đèn tối
           </p>
         </div>
       </ScrollRevealStage>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      <div className="mt-7 grid gap-6 lg:grid-cols-12">
         {/* Left: Branch, Service & Live Slot Picker */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-5 lg:col-span-7">
           {/* 1. Branch Selector */}
           <ScrollRevealStage variant="rise">
             <div className="yokocho-panel rounded-xl p-5">
-              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-300 uppercase">
+              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                 <MapPin className="h-3.5 w-3.5 text-[#dc2626]" />
-                <span>1. Chọn cơ sở xưởng</span>
+                <span>1. Cơ sở</span>
               </p>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-2.5 sm:grid-cols-3">
                 {GARAGE_BRANCH_OPTIONS.map((b) => {
                   const selected = branch === b.id;
                   return (
@@ -232,15 +224,14 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       key={b.id}
                       type="button"
                       onClick={() => setBranch(b.id)}
-                      className={`cursor-pointer rounded-lg border p-3.5 text-left transition ${
+                      className={`cursor-pointer rounded-lg border p-3 text-left transition ${
                         selected
-                          ? "border-white bg-white/[0.07]"
+                          ? "border-white bg-white/[0.08]"
                           : "border-white/10 bg-[#09090b] hover:border-white/25"
                       }`}
                     >
                       <p className="font-display text-xs font-semibold text-white">{b.name}</p>
-                      <p className="mt-1 text-[11px] leading-snug text-zinc-400">{b.address}</p>
-                      <p className="mt-2 font-mono text-[10px] text-zinc-300">{b.highlight}</p>
+                      <p className="mt-1 text-[11px] text-zinc-400">{b.address}</p>
                     </button>
                   );
                 })}
@@ -249,13 +240,13 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
           </ScrollRevealStage>
 
           {/* 2. Service Type */}
-          <ScrollRevealStage variant="rise" delayMs={60}>
+          <ScrollRevealStage variant="rise" delayMs={50}>
             <div className="yokocho-panel rounded-xl p-5">
-              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-300 uppercase">
+              <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                 <Sparkles className="h-3.5 w-3.5 text-[#dc2626]" />
-                <span>2. Chọn hạng mục thi công</span>
+                <span>2. Hạng mục</span>
               </p>
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {INSTALLATION_SERVICE_OPTIONS.map((svc) => {
                   const selected = serviceType === svc.id;
                   return (
@@ -263,17 +254,14 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       key={svc.id}
                       type="button"
                       onClick={() => setServiceType(svc.id)}
-                      className={`chamfer-sm flex cursor-pointer items-start justify-between gap-2 border p-3 text-left transition ${
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition ${
                         selected
-                          ? "border-amber-400/80 bg-amber-950/35 text-white"
-                          : "border-red-900/45 bg-[#0c0508] text-zinc-300 hover:border-red-500/70"
+                          ? "border-white bg-white/[0.08] text-white"
+                          : "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25"
                       }`}
                     >
-                      <div>
-                        <p className="text-xs font-bold text-white">{svc.label}</p>
-                        <p className="mt-0.5 text-[11px] text-zinc-400">{svc.feeNote}</p>
-                      </div>
-                      <span className="shrink-0 border border-red-900/60 bg-black/60 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                      <span className="text-xs font-medium text-white">{svc.label}</span>
+                      <span className="shrink-0 font-mono text-[10px] text-zinc-400">
                         {svc.duration}
                       </span>
                     </button>
@@ -284,15 +272,15 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
           </ScrollRevealStage>
 
           {/* 3. Date & Real-Time Bay Slots */}
-          <ScrollRevealStage variant="rise" delayMs={150}>
-            <div className="yokocho-panel chamfer-md border border-red-900/50 p-5">
+          <ScrollRevealStage variant="rise" delayMs={100}>
+            <div className="yokocho-panel rounded-xl p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-amber-300 uppercase">
-                  <CalendarDays className="h-3.5 w-3.5 text-[#ff4d5e]" />
-                  <span>3. Chọn Ngày &amp; Khung Giờ Khoang Trống</span>
+                <p className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
+                  <CalendarDays className="h-3.5 w-3.5 text-[#dc2626]" />
+                  <span>3. Ngày &amp; giờ</span>
                 </p>
                 {loadingSlots && (
-                  <span className="font-mono text-[10px] text-zinc-400">Đang kiểm tra khoang...</span>
+                  <span className="font-mono text-[10px] text-zinc-500">Đang kiểm tra...</span>
                 )}
               </div>
 
@@ -304,20 +292,20 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       key={d.iso}
                       type="button"
                       onClick={() => setBookingDate(d.iso)}
-                      className={`chamfer-sm cursor-pointer border px-2 py-2 text-center transition ${
+                      className={`cursor-pointer rounded-md border px-2 py-2 text-center transition ${
                         active
-                          ? "border-red-400 bg-[#e11d2e] text-white shadow-[0_0_16px_rgba(225,29,46,0.45)]"
-                          : "border-red-900/50 bg-[#0b0407] text-zinc-300 hover:border-red-500"
+                          ? "border-white bg-white text-zinc-950"
+                          : "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25"
                       }`}
                     >
-                      <span className="block text-[10px] font-semibold opacity-85">{d.dayLabel}</span>
-                      <span className="mt-0.5 block font-mono text-xs font-bold">{d.shortDate}</span>
+                      <span className="block text-[10px] opacity-75">{d.dayLabel}</span>
+                      <span className="mt-0.5 block font-mono text-xs font-semibold">{d.shortDate}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {slots.map((slot) => {
                   const isNight = slot.timeSlot === "19:00";
                   const selected = timeSlot === slot.timeSlot && slot.available;
@@ -327,32 +315,28 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       type="button"
                       disabled={!slot.available}
                       onClick={() => setTimeSlot(slot.timeSlot)}
-                      className={`chamfer-sm cursor-pointer border p-2.5 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`cursor-pointer rounded-md border p-2 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${
                         selected
-                          ? "border-amber-400 bg-amber-950/45 text-white shadow-[0_0_18px_rgba(245,158,11,0.3)]"
+                          ? "border-white bg-white/[0.1] text-white"
                           : slot.available
-                            ? "border-red-900/50 bg-[#0c0508] text-zinc-200 hover:border-amber-400/70"
-                            : "border-zinc-800 bg-black/60 text-zinc-500"
+                            ? "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25"
+                            : "border-white/[0.06] bg-black/40 text-zinc-600"
                       }`}
                     >
-                      <div className="flex items-center justify-center gap-1 font-mono text-sm font-bold">
+                      <div className="flex items-center justify-center gap-1 font-mono text-xs font-semibold">
                         {isNight ? (
-                          <MoonStar className="h-3.5 w-3.5 text-amber-300" />
+                          <MoonStar className="h-3 w-3 text-amber-400" />
                         ) : (
-                          <Clock3 className="h-3.5 w-3.5 text-[#ff4d5e]" />
+                          <Clock3 className="h-3 w-3 text-zinc-400" />
                         )}
                         <span>{slot.timeSlot}</span>
                       </div>
                       <p
                         className={`mt-1 font-mono text-[10px] ${
-                          slot.available ? "text-emerald-300" : "text-red-400"
+                          slot.available ? "text-emerald-400" : "text-zinc-500"
                         }`}
                       >
-                        {slot.available
-                          ? isNight
-                            ? `Còn ${slot.remainingBays} · Test Đêm`
-                            : `Còn ${slot.remainingBays} khoang`
-                          : "Kín khoang"}
+                        {slot.available ? `Còn ${slot.remainingBays}` : "Hết chỗ"}
                       </p>
                     </button>
                   );
@@ -363,81 +347,72 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
         </div>
 
         {/* Right: Booking Reservation Form */}
-        <ScrollRevealStage variant="iris" className="lg:col-span-5">
-          <div className="yokocho-panel chamfer-md h-full border border-red-800/60 p-6">
+        <ScrollRevealStage variant="rise" className="lg:col-span-5">
+          <div className="yokocho-panel h-full rounded-xl p-5 sm:p-6">
             {createdBooking ? (
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-emerald-300">
+                <div className="flex items-center gap-2 text-emerald-400">
                   <CheckCircle2 className="h-5 w-5" />
-                  <h3 className="font-display text-lg font-bold text-white">
-                    Đã Giữ Khoang Lắp Đặt!
+                  <h3 className="font-display text-base font-bold text-white">
+                    Đã giữ khoang · {createdBooking.bookingCode}
                   </h3>
                 </div>
-                <p className="text-xs leading-relaxed text-zinc-300">
-                  Mã lịch hẹn của bạn là{" "}
-                  <span className="border border-amber-500/60 bg-black/75 px-2 py-0.5 font-mono font-bold text-amber-300">
-                    {createdBooking.bookingCode}
-                  </span>
-                  . Kỹ thuật viên trưởng sẽ nhắn Zalo xác nhận giắc cắm trước giờ hẹn 2 tiếng.
-                </p>
 
-                <div className="space-y-2 border border-red-900/50 bg-[#090407] p-4 text-xs">
+                <div className="space-y-2 rounded-lg border border-white/10 bg-[#09090b] p-4 text-xs">
                   <div className="flex justify-between gap-2">
-                    <span className="text-zinc-400">Cơ sở</span>
-                    <span className="font-semibold text-white">{activeBranchMeta.name}</span>
+                    <span className="text-zinc-500">Cơ sở</span>
+                    <span className="font-medium text-white">{activeBranchMeta.name}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-zinc-400">Thời gian</span>
-                    <span className="font-mono font-bold text-amber-300">
+                    <span className="text-zinc-500">Thời gian</span>
+                    <span className="font-mono font-medium text-white">
                       {createdBooking.timeSlot} · {createdBooking.bookingDate}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-zinc-400">Dòng xe</span>
-                    <span className="font-semibold text-white">{createdBooking.vehicleInfo}</span>
+                    <span className="text-zinc-500">Dòng xe</span>
+                    <span className="font-medium text-white">{createdBooking.vehicleInfo}</span>
                   </div>
                   {createdBooking.orderCode && (
                     <div className="flex justify-between gap-2">
-                      <span className="text-zinc-400">Đơn hàng kèm</span>
-                      <span className="font-mono text-[#ff4d5e]">{createdBooking.orderCode}</span>
+                      <span className="text-zinc-500">Mã đơn</span>
+                      <span className="font-mono text-zinc-200">{createdBooking.orderCode}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {customer && (
                     <Link
                       href="/tai-khoan"
-                      className="chamfer-sm inline-flex flex-1 items-center justify-center border border-amber-500/70 bg-amber-950/35 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-950/60"
+                      className="inline-flex flex-1 items-center justify-center rounded-md border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white hover:bg-white/[0.08]"
                     >
-                      Xem Trong Tài Khoản →
+                      Xem trong tài khoản
                     </Link>
                   )}
                   <button
                     type="button"
                     onClick={() => setCreatedBooking(null)}
-                    className="chamfer-sm flex-1 cursor-pointer bg-[#e11d2e] px-4 py-2.5 text-xs font-bold text-white"
+                    className="flex-1 cursor-pointer rounded-md bg-[#dc2626] px-3 py-2 text-xs font-semibold text-white hover:bg-[#b91c1c]"
                   >
-                    Đặt Thêm Lịch Khác
+                    Đặt lịch khác
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-                <div className="border-b border-red-900/45 pb-3">
-                  <p className="font-mono text-[11px] font-bold tracking-widest text-[#ff4d5e] uppercase">
-                    RESERVATION TICKET // Phiếu Giữ Khoang
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-amber-300">
-                    {activeBranchMeta.name} • {timeSlot} ngày {bookingDate}
+              <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+                <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                  <p className="font-display text-sm font-semibold text-white">Thông tin đặt lịch</p>
+                  <p className="font-mono text-[11px] text-zinc-400">
+                    {timeSlot} · {bookingDate}
                   </p>
                 </div>
 
                 {customer && (
-                  <div className="border border-emerald-700/60 bg-emerald-950/30 p-2.5 text-[11px] text-emerald-200">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <UserCheck className="h-3.5 w-3.5 text-emerald-300" />
-                      <span>Tự điền theo thành viên {customer.fullName}</span>
+                  <div className="rounded-md border border-white/10 bg-[#09090b] p-2.5 text-[11px] text-zinc-300">
+                    <div className="flex items-center gap-1.5 font-medium text-white">
+                      <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>{customer.fullName}</span>
                     </div>
                     {customer.garageVehicles.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -448,10 +423,10 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                               key={v.id}
                               type="button"
                               onClick={() => setDraftVehicle(label)}
-                              className={`inline-flex cursor-pointer items-center gap-1 border px-2 py-0.5 font-mono text-[10px] ${
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] ${
                                 effectiveVehicle === label
-                                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                                  : "border-emerald-800/60 bg-black/50 text-zinc-300 hover:border-amber-400"
+                                  ? "border-white bg-white text-zinc-950"
+                                  : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25"
                               }`}
                             >
                               <CarFront className="h-3 w-3" />
@@ -466,72 +441,62 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block font-semibold text-zinc-300">
-                      Họ tên chủ xe *
-                    </label>
+                    <label className="mb-1 block text-zinc-400">Họ tên *</label>
                     <input
                       required
                       value={effectiveName}
                       onChange={(e) => setDraftName(e.target.value)}
-                      placeholder="VD: Minh Quân"
-                      className="w-full border border-red-900/60 bg-[#0b0407] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                      placeholder="Minh Quân"
+                      className="w-full rounded-md border border-white/10 bg-[#09090b] px-3 py-2 text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-semibold text-zinc-300">
-                      Số điện thoại (Zalo) *
-                    </label>
+                    <label className="mb-1 block text-zinc-400">Số điện thoại *</label>
                     <input
                       required
                       type="tel"
                       value={effectivePhone}
                       onChange={(e) => setDraftPhone(e.target.value)}
                       placeholder="0909..."
-                      className="w-full border border-red-900/60 bg-[#0b0407] px-3 py-2 font-mono text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                      className="w-full rounded-md border border-white/10 bg-[#09090b] px-3 py-2 font-mono text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-semibold text-zinc-300">
-                    Dòng xe &amp; đời xe *
-                  </label>
+                  <label className="mb-1 block text-zinc-400">Dòng xe &amp; đời xe *</label>
                   <input
                     required
                     value={effectiveVehicle}
                     onChange={(e) => setDraftVehicle(e.target.value)}
-                    placeholder="VD: Honda Civic RS 2023 / Ford Ranger 2024"
-                    className="w-full border border-red-900/60 bg-[#0b0407] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                    placeholder="Honda Civic RS 2023"
+                    className="w-full rounded-md border border-white/10 bg-[#09090b] px-3 py-2 text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
                   />
                 </div>
 
-                <div>
-                  <label className="mb-1 block font-semibold text-zinc-300">
-                    Mã đơn hàng đã đặt (nếu có — để được miễn công lắp)
-                  </label>
-                  <input
-                    value={effectiveOrderCode}
-                    onChange={(e) => setDraftOrderCode(e.target.value)}
-                    placeholder="VD: YKC-DEMO-01 (tùy chọn)"
-                    className="w-full border border-red-900/60 bg-[#0b0407] px-3 py-2 font-mono text-amber-200 uppercase placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-semibold text-zinc-300">
-                    Yêu cầu thêm cho kỹ thuật viên
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="VD: Muốn test thử 4300K và 6000K trước khi chốt, giữ nguyên giắc zin..."
-                    className="w-full border border-red-900/60 bg-[#0b0407] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
-                  />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-zinc-400">Mã đơn (nếu có)</label>
+                    <input
+                      value={effectiveOrderCode}
+                      onChange={(e) => setDraftOrderCode(e.target.value)}
+                      placeholder="YKC-..."
+                      className="w-full rounded-md border border-white/10 bg-[#09090b] px-3 py-2 font-mono text-white uppercase placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-zinc-400">Ghi chú</label>
+                    <input
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Test 4300K / 6000K..."
+                      className="w-full rounded-md border border-white/10 bg-[#09090b] px-3 py-2 text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
+                    />
+                  </div>
                 </div>
 
                 {error && (
-                  <p className="border border-red-700/70 bg-red-950/70 px-3 py-2 text-xs text-red-200">
+                  <p className="rounded-md border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
                     {error}
                   </p>
                 )}
@@ -539,11 +504,11 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="chamfer-sm w-full cursor-pointer bg-gradient-to-r from-[#b91c1c] to-[#ff2e43] py-3 text-xs font-bold tracking-wide text-white uppercase shadow-[0_0_24px_rgba(225,29,46,0.5)] transition hover:brightness-115 disabled:opacity-50"
+                  className="w-full cursor-pointer rounded-md bg-[#dc2626] py-2.5 text-xs font-semibold text-white transition hover:bg-[#b91c1c] disabled:opacity-50"
                 >
                   {submitting
-                    ? "Đang Giữ Khoang Lắp Đặt..."
-                    : `Xác Nhận Giữ Khoang ${timeSlot} (${bookingDate.slice(5)})`}
+                    ? "Đang giữ khoang..."
+                    : `Xác nhận đặt lịch · ${timeSlot} (${bookingDate.slice(5)})`}
                 </button>
               </form>
             )}

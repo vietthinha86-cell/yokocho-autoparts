@@ -231,19 +231,19 @@ export function StorefrontClient({
         />
 
         {/* Product Catalog Section */}
-        <section id="catalog" className="relative mx-auto max-w-7xl px-4 pt-16 pb-14 sm:px-6 lg:px-8">
+        <section id="catalog" className="relative mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8">
           <ScrollRevealStage variant="rise">
-            <div className="flex flex-col justify-between gap-5 border-b border-white/[0.08] pb-6 md:flex-row md:items-end">
-              <div>
-                <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
-                  Danh mục sản phẩm · {filteredProducts.length} mẫu
-                </p>
-                <h2 className="font-display mt-1.5 text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-3xl">
-                  Phụ tùng &amp; Đèn tăng sáng tuyển chọn
+            <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-5 md:flex-row md:items-end">
+              <div className="flex items-baseline gap-3">
+                <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+                  Sản phẩm
                 </h2>
+                <span className="font-mono text-xs text-zinc-500">
+                  {filteredProducts.length} mẫu
+                </span>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {CATEGORIES.map((cat) => {
                   const active = selectedCategory === cat.id;
                   return (
@@ -251,7 +251,7 @@ export function StorefrontClient({
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`cursor-pointer rounded-md border px-3.5 py-1.5 text-xs font-medium transition ${
+                      className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                         active
                           ? "border-white bg-white text-zinc-950"
                           : "border-white/10 bg-[#111114] text-zinc-300 hover:border-white/25 hover:text-white"
