@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { TECHNICAL_GUIDES } from "@/data/guides";
 import { FALLBACK_PRODUCTS, fetchCatalogData } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
+  const guideEntries: MetadataRoute.Sitemap = TECHNICAL_GUIDES.map((guide) => ({
+    url: `${siteUrl}/cam-nang/${guide.slug}`,
+    lastModified: new Date(guide.updatedAt),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
   return [
     {
       url: `${siteUrl}/`,
@@ -32,7 +40,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 1,
     },
+    {
+      url: `${siteUrl}/build-xe`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/cam-nang`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${siteUrl}/bao-hanh`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...guideEntries,
     ...productEntries,
   ];
 }
-

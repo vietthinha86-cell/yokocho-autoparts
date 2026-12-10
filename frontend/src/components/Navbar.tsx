@@ -65,12 +65,12 @@ export function Navbar({ cartCount, apiConnected, onOpenCart, onOpenAi }: Navbar
           </div>
         </a>
 
-        <nav className="hidden items-center gap-6 text-[13px] font-medium text-zinc-200 md:flex">
+        <nav className="hidden items-center gap-4 text-[13px] font-medium text-zinc-200 lg:flex xl:gap-5">
           <a href="#fitment" className="transition-colors hover:text-[#ff4d5e]">
             Tra Cứu Xe
           </a>
           <a href="#catalog" className="transition-colors hover:text-[#ff4d5e]">
-            Kệ Hàng Đêm
+            Kệ Hàng
           </a>
           <Link
             href="/build-xe"
@@ -78,21 +78,21 @@ export function Navbar({ cartCount, apiConnected, onOpenCart, onOpenAi }: Navbar
           >
             Build Xe Đêm
           </Link>
-          <a href="#simulator" className="flex items-center gap-1.5 transition-colors hover:text-amber-300">
+          <a href="#simulator" className="flex items-center gap-1 transition-colors hover:text-amber-300">
             <Sparkles className="h-3.5 w-3.5 text-[#ff2e43]" />
-            Thử Ánh Sáng
+            Thử Đèn
           </a>
-          <a href="#reviews" className="transition-colors hover:text-[#ff4d5e]">
-            Đánh Giá Xe
-          </a>
+          <Link href="/cam-nang" className="transition-colors hover:text-[#ff4d5e]">
+            Cẩm Nang
+          </Link>
           <a href="#booking" className="transition-colors hover:text-amber-300">
-            Đặt Lịch Xưởng
+            Đặt Lịch
           </a>
           <Link href="/bao-hanh" className="transition-colors hover:text-emerald-300">
             Bảo Hành
           </Link>
           <a href="#order-lookup" className="transition-colors hover:text-[#ff4d5e]">
-            Tra Đơn Hàng
+            Tra Đơn
           </a>
         </nav>
 

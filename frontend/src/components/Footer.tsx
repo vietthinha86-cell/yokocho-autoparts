@@ -24,13 +24,19 @@ export function Footer() {
           <Link href="/#catalog" className="transition-colors hover:text-red-400">
             Kệ hàng
           </Link>
-          <Link href="/#simulator" className="transition-colors hover:text-red-400">
+          <Link href="/#simulator" className="transition-colors hover:text-amber-300">
             Thử ánh sáng
           </Link>
-          <Link href="/#reviews" className="transition-colors hover:text-red-400">
-            Đánh giá
+          <Link href="/build-xe" className="transition-colors hover:text-amber-300">
+            Build xe đêm
           </Link>
-          <Link href="/#order-lookup" className="transition-colors hover:text-red-400">
+          <Link href="/cam-nang" className="transition-colors hover:text-[#ff4d5e]">
+            Cẩm nang
+          </Link>
+          <Link href="/bao-hanh" className="transition-colors hover:text-emerald-300">
+            Bảo hành
+          </Link>
+          <Link href="/#order-lookup" className="transition-colors hover:text-[#ff4d5e]">
             Tra cứu đơn
           </Link>
           <Link href="/tai-khoan" className="font-medium text-zinc-200 transition-colors hover:text-amber-300">

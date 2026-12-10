@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono, Lexend, Noto_Sans_JP } from "next/font/google";
+import { YokochoAmbientDock } from "@/components/YokochoAmbientDock";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -28,8 +29,26 @@ const jetbrainsMono = JetBrains_Mono({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+export const viewport: Viewport = {
+  themeColor: "#060406",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: "AKARI YOKOCHO",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/yokocho-icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Akari Yokocho",
+  },
   title: {
     default: "AKARI YOKOCHO // 赤灯横丁 — Phụ Tùng & Đèn Ô Tô Phong Cách Nhật Đêm",
     template: "%s | AKARI YOKOCHO",
@@ -87,6 +106,7 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased selection:bg-[#e11d2e] selection:text-white">
         {children}
+        <YokochoAmbientDock />
       </body>
     </html>
   );

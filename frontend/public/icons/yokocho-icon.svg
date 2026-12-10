@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#4a0913" />
+      <stop offset="65%" stop-color="#14060a" />
+      <stop offset="100%" stop-color="#060406" />
+    </radialGradient>
+    <linearGradient id="lanternBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff3b4f" />
+      <stop offset="55%" stop-color="#d91629" />
+      <stop offset="100%" stop-color="#8c0d1a" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bgGlow)" />
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#e11d2e" stroke-opacity="0.35" stroke-width="4" />
+  <!-- Top hanger -->
+  <rect x="248" y="62" width="16" height="36" rx="6" fill="#f59e0b" />
+  <rect x="192" y="92" width="128" height="26" rx="10" fill="#1c0d10" stroke="#f59e0b" stroke-width="4" />
+  <!-- Chochin lantern -->
+  <rect x="136" y="114" width="240" height="276" rx="104" fill="url(#lanternBody)" stroke="#ff6b7a" stroke-width="5" />
+  <!-- Lantern ribs -->
+  <path d="M142 184 Q256 202 370 184" fill="none" stroke="#4c060e" stroke-width="5" stroke-opacity="0.65" />
+  <path d="M138 252 Q256 270 374 252" fill="none" stroke="#4c060e" stroke-width="5" stroke-opacity="0.65" />
+  <path d="M144 320 Q256 338 368 320" fill="none" stroke="#4c060e" stroke-width="5" stroke-opacity="0.65" />
+  <!-- Bottom cap & tassel -->
+  <rect x="198" y="384" width="116" height="24" rx="10" fill="#1c0d10" stroke="#f59e0b" stroke-width="4" />
+  <rect x="249" y="408" width="14" height="42" rx="6" fill="#f59e0b" />
+  <!-- Kanji mark -->
+  <text x="256" y="288" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="146" fill="#fff7ed">灯</text>
+</svg>
