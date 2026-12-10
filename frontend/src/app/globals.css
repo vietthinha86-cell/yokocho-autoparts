@@ -31,6 +31,11 @@ body {
   color: var(--washi-text);
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% 0%,
+    rgba(220, 38, 38, 0.08),
+    transparent 65%
+  );
 }
 
 /* Clean neutral canvas (replaces legacy red grid clutter) */
@@ -123,6 +128,54 @@ body {
   animation: none;
 }
 
+/* Cinematic slow camera dolly for Hero backdrop reel */
+@keyframes cinematicDollyA {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.5%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes cinematicDollyB {
+  0% {
+    transform: scale(1.09) translate3d(-1.4%, 0.6%, 0);
+  }
+  50% {
+    transform: scale(1.02) translate3d(1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.4%, 0.6%, 0);
+  }
+}
+
+.animate-cinematic-dolly-a {
+  animation: cinematicDollyA 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cinematic-dolly-b {
+  animation: cinematicDollyB 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes sceneProgress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-scene-progress {
+  animation: sceneProgress 6.5s linear forwards;
+}
+
 /* Subtle headlight road shimmer only inside RainBeamSimulator */
 @keyframes roadShimmer {
   0%,
@@ -172,7 +225,10 @@ body {
     transition: none !important;
   }
   .animate-lantern-sway,
-  .animate-road-shimmer {
+  .animate-road-shimmer,
+  .animate-cinematic-dolly-a,
+  .animate-cinematic-dolly-b,
+  .animate-scene-progress {
     animation: none;
   }
 }
