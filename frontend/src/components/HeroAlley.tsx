@@ -93,7 +93,7 @@ export function HeroAlley() {
                   fill
                   priority={idx === 0}
                   sizes="100vw"
-                  className="object-cover object-center opacity-85"
+                  className="photo-razor object-cover object-center opacity-90"
                 />
               </div>
             </div>
@@ -104,33 +104,36 @@ export function HeroAlley() {
         <HeroCinematicCanvas accentHue={currentScene.accentHue} />
 
         {/* Editorial Readability Vignette (keeps right-side vehicle vivid & dramatic) */}
-        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-[#09090b] via-[#09090b]/78 to-[#09090b]/18" />
-        <div className="absolute inset-0 z-[3] bg-gradient-to-t from-[#09090b] via-transparent to-[#09090b]/45" />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-[#0a0b0f]/95 via-[#0a0b0f]/72 to-[#0a0b0f]/12" />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-t from-[#0a0b0f] via-transparent to-[#0a0b0f]/40" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <div className="mb-4 flex items-center gap-2.5">
-              <span className="h-[2px] w-6 bg-[#dc2626]" />
-              <span className="font-mono text-[11px] font-medium tracking-[0.2em] text-zinc-300 uppercase">
+              <span className="h-[2px] w-7 bg-[#e11d2e]" />
+              <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#fb7185] uppercase">
                 AKARI YOKOCHO · JDM OPTICS
               </span>
             </div>
 
             <h1 className="font-display text-3xl leading-[1.12] font-bold tracking-[-0.025em] text-white sm:text-5xl">
               Quang học &amp; Phụ tùng
-              <span className="mt-1 block text-zinc-300">ô tô chuẩn Nhật.</span>
+              <span className="mt-1 block text-slate-200">
+                ô tô chuẩn Nhật<span className="text-[#e11d2e]">.</span>
+              </span>
             </h1>
 
-            <p className="mt-4 font-mono text-xs tracking-wide text-zinc-300 sm:text-sm">
-              Bi-LED Laser · Bi-Gầm 3000K · Cắm giắc zin OEM · Đạt đăng kiểm
+            <p className="mt-4 font-mono text-xs tracking-wide text-slate-300 sm:text-sm">
+              Bi-LED <span className="text-sky-300">Laser</span> · Bi-Gầm{" "}
+              <span className="text-amber-300">3000K</span> · Giắc zin OEM · Đạt đăng kiểm
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#catalog"
-                className="inline-flex items-center gap-2 rounded-md bg-[#dc2626] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#b91c1c]"
+                className="inline-flex items-center gap-2 rounded-md bg-[#e11d2e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f43f5e]"
               >
                 <span>Xem sản phẩm</span>
                 <ArrowRight className="h-4 w-4" />
@@ -138,15 +141,15 @@ export function HeroAlley() {
 
               <Link
                 href="/build-xe"
-                className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-black/45 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/40 hover:bg-black/65"
+                className="inline-flex items-center gap-2 rounded-md border border-amber-400/45 bg-amber-500/10 px-5 py-2.5 text-sm font-semibold text-amber-200 backdrop-blur-md transition hover:border-amber-300 hover:bg-amber-500/20"
               >
-                <Sliders className="h-4 w-4 text-zinc-300" />
+                <Sliders className="h-4 w-4 text-amber-300" />
                 <span>Phối xe</span>
               </Link>
 
               <a
                 href="#simulator"
-                className="px-2.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:text-white"
+                className="px-2.5 py-2.5 text-sm font-medium text-sky-300 transition hover:text-sky-200"
               >
                 Thử đèn →
               </a>
@@ -157,9 +160,10 @@ export function HeroAlley() {
           <div className="flex flex-col items-start gap-2.5 lg:items-end">
             <div className="text-left font-mono text-[11px] lg:text-right">
               <p className="font-semibold text-white">
-                0{activeIndex + 1} / 0{HERO_SCENES.length} · {currentScene.label}
+                <span className="text-[#f43f5e]">0{activeIndex + 1}</span> / 0{HERO_SCENES.length} ·{" "}
+                {currentScene.label}
               </p>
-              <p className="text-zinc-400">{currentScene.spec}</p>
+              <p className="text-amber-300/90">{currentScene.spec}</p>
             </div>
             <div className="flex items-center gap-2" role="tablist" aria-label="Chọn cảnh nền xe đêm">
               {HERO_SCENES.map((scene, idx) => {
@@ -172,12 +176,12 @@ export function HeroAlley() {
                     aria-selected={isActive}
                     aria-label={scene.label}
                     onClick={() => setActiveIndex(idx)}
-                    className="group relative h-1 w-10 cursor-pointer overflow-hidden rounded-full bg-white/20 transition-all hover:bg-white/35"
+                    className="group relative h-1.5 w-10 cursor-pointer overflow-hidden rounded-full bg-white/20 transition-all hover:bg-white/35"
                   >
                     {isActive && (
                       <span
                         key={activeIndex}
-                        className="animate-scene-progress absolute inset-y-0 left-0 block rounded-full bg-white"
+                        className="animate-scene-progress absolute inset-y-0 left-0 block rounded-full bg-[#e11d2e]"
                       />
                     )}
                   </button>
@@ -187,28 +191,34 @@ export function HeroAlley() {
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 border-t border-white/10 pt-6 sm:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-5 border-t border-white/12 pt-6 sm:grid-cols-3">
           <div className="flex items-center gap-3">
-            <Wrench className="h-4 w-4 shrink-0 text-zinc-400" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-rose-500/30 bg-rose-500/10">
+              <Wrench className="h-4 w-4 text-[#f43f5e]" />
+            </span>
             <div>
               <p className="text-xs font-semibold text-white">Plug &amp; Play 100%</p>
-              <p className="text-xs text-zinc-400">Giắc zin, không cắt dây</p>
+              <p className="text-xs text-slate-400">Giắc zin, không cắt dây</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-zinc-400" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-amber-500/30 bg-amber-500/10">
+              <ShieldCheck className="h-4 w-4 text-amber-400" />
+            </span>
             <div>
               <p className="text-xs font-semibold text-white">Bảo hành 36 tháng</p>
-              <p className="text-xs text-zinc-400">Điện tử · Đổi mới 1-1</p>
+              <p className="text-xs text-slate-400">Điện tử · Đổi mới 1-1</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-400" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-sky-500/30 bg-sky-500/10">
+              <CheckCircle2 className="h-4 w-4 text-sky-400" />
+            </span>
             <div>
               <p className="text-xs font-semibold text-white">Mặt cắt Z-Step</p>
-              <p className="text-xs text-zinc-400">Chống chói · Chuẩn đăng kiểm</p>
+              <p className="text-xs text-slate-400">Chống chói · Chuẩn đăng kiểm</p>
             </div>
           </div>
         </div>

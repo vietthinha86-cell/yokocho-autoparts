@@ -233,12 +233,12 @@ export function StorefrontClient({
         {/* Product Catalog Section */}
         <section id="catalog" className="relative mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8">
           <ScrollRevealStage variant="rise">
-            <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-5 md:flex-row md:items-end">
-              <div className="flex items-baseline gap-3">
+            <div className="flex flex-col justify-between gap-4 border-b border-white/[0.1] pb-5 md:flex-row md:items-end">
+              <div className="flex items-baseline gap-3 border-l-[3px] border-[#e11d2e] pl-3.5">
                 <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
                   Sản phẩm
                 </h2>
-                <span className="font-mono text-xs text-zinc-500">
+                <span className="font-mono text-xs text-amber-300">
                   {filteredProducts.length} mẫu
                 </span>
               </div>
@@ -251,10 +251,10 @@ export function StorefrontClient({
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition ${
+                      className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? "border-white bg-white text-zinc-950"
-                          : "border-white/10 bg-[#111114] text-zinc-300 hover:border-white/25 hover:text-white"
+                          ? "border-[#e11d2e] bg-[#e11d2e] text-white"
+                          : "border-white/10 bg-[#12141c] text-slate-300 hover:border-white/30 hover:text-white"
                       }`}
                     >
                       {cat.label}
@@ -266,10 +266,10 @@ export function StorefrontClient({
           </ScrollRevealStage>
 
           {/* Clean Filter & Sort Strip */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#111114] px-4 py-3 text-xs">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.1] bg-[#12141c] px-4 py-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
-                <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#f43f5e]" />
                 Bộ lọc:
               </span>
 
@@ -277,7 +277,7 @@ export function StorefrontClient({
                 value={selectedKelvin}
                 onChange={(e) => setSelectedKelvin(e.target.value)}
                 aria-label="Lọc theo nhiệt màu Kelvin"
-                className="cursor-pointer rounded-md border border-white/10 bg-[#09090b] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-white/30 focus:outline-none"
+                className="cursor-pointer rounded-md border border-white/12 bg-[#0a0b0f] px-2.5 py-1.5 text-xs text-slate-200 focus:border-[#e11d2e] focus:outline-none"
               >
                 {KELVIN_FILTERS.map((k) => (
                   <option key={k.id} value={k.id}>
@@ -292,7 +292,7 @@ export function StorefrontClient({
                   setPriceRange(e.target.value as "all" | "under_2m" | "2m_5m" | "over_5m")
                 }
                 aria-label="Lọc theo khoảng giá"
-                className="cursor-pointer rounded-md border border-white/10 bg-[#09090b] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-white/30 focus:outline-none"
+                className="cursor-pointer rounded-md border border-white/12 bg-[#0a0b0f] px-2.5 py-1.5 text-xs text-slate-200 focus:border-[#e11d2e] focus:outline-none"
               >
                 <option value="all">Mọi mức giá</option>
                 <option value="under_2m">Dưới 2.000.000₫</option>
@@ -306,7 +306,7 @@ export function StorefrontClient({
                   setStockFilter(e.target.value as "all" | "in_stock" | "jdm_preorder")
                 }
                 aria-label="Lọc theo tình trạng kho"
-                className="cursor-pointer rounded-md border border-white/10 bg-[#09090b] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-white/30 focus:outline-none"
+                className="cursor-pointer rounded-md border border-white/12 bg-[#0a0b0f] px-2.5 py-1.5 text-xs text-slate-200 focus:border-[#e11d2e] focus:outline-none"
               >
                 <option value="all">Mọi tình trạng kho</option>
                 <option value="in_stock">Sẵn kho giao ngay</option>
@@ -316,27 +316,27 @@ export function StorefrontClient({
               <button
                 type="button"
                 onClick={() => setWishlistOnly((v) => !v)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition ${
                   wishlistOnly
-                    ? "border-[#dc2626] bg-[#dc2626] text-white"
-                    : "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25 hover:text-white"
+                    ? "border-[#e11d2e] bg-[#e11d2e] text-white"
+                    : "border-white/12 bg-[#0a0b0f] text-slate-300 hover:border-[#f43f5e] hover:text-white"
                 }`}
               >
-                <Heart className={`h-3.5 w-3.5 ${wishlistOnly ? "fill-white" : "text-zinc-400"}`} />
+                <Heart className={`h-3.5 w-3.5 ${wishlistOnly ? "fill-white" : "text-[#f43f5e]"}`} />
                 <span>Đã thích ({wishlistIds.length})</span>
               </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5">
-                <ArrowUpDown className="h-3.5 w-3.5 text-zinc-500" />
+                <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
                 <select
                   value={sortBy}
                   onChange={(e) =>
                     setSortBy(e.target.value as "default" | "price_asc" | "price_desc")
                   }
                   aria-label="Sắp xếp theo giá"
-                  className="cursor-pointer rounded-md border border-white/10 bg-[#09090b] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-white/30 focus:outline-none"
+                  className="cursor-pointer rounded-md border border-white/12 bg-[#0a0b0f] px-2.5 py-1.5 text-xs text-slate-200 focus:border-[#e11d2e] focus:outline-none"
                 >
                   <option value="default">Mặc định</option>
                   <option value="price_asc">Giá: Thấp → Cao</option>

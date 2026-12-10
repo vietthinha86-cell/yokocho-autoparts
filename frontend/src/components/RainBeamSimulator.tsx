@@ -128,16 +128,17 @@ export function RainBeamSimulator({
   return (
     <section
       id="simulator"
-      className="border-y border-white/[0.08] bg-[#0b0b0e] py-14"
+      className="border-y border-white/[0.09] bg-[#0e1017] py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollRevealStage variant="rise">
           <div className="mb-6 flex flex-col justify-between gap-2 md:flex-row md:items-end">
-            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+            <h2 className="font-display border-l-[3px] border-[#e11d2e] pl-3.5 text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
               Mô phỏng ánh sáng
             </h2>
-            <p className="font-mono text-xs text-zinc-400">
-              Halogen 35W vs Bi-LED · Bi-Gầm 3000K · Đá pha +80W
+            <p className="font-mono text-xs text-slate-300">
+              Halogen 35W vs <span className="text-sky-300">Bi-LED</span> ·{" "}
+              <span className="text-amber-300">Bi-Gầm 3000K</span> · Pha +80W
             </p>
           </div>
         </ScrollRevealStage>
@@ -145,7 +146,7 @@ export function RainBeamSimulator({
         <ScrollRevealStage variant="rise">
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Optical Stage */}
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#111114] lg:col-span-8">
+            <div className="relative overflow-hidden rounded-xl border border-white/12 bg-[#12141c] lg:col-span-8">
               <div className="relative h-80 w-full select-none sm:h-[430px]">
                 <div className="relative h-full w-full">
                   <Image
@@ -317,14 +318,14 @@ export function RainBeamSimulator({
                 </div>
 
                 {/* Compact Telemetry Strip */}
-                <div className="absolute right-3.5 bottom-3.5 left-3.5 z-40 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/10 bg-black/80 px-4 py-2.5 backdrop-blur-md">
-                  <span className="font-mono text-xs text-zinc-300">{active.kelvinText}</span>
+                <div className="absolute right-3.5 bottom-3.5 left-3.5 z-40 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/12 bg-black/82 px-4 py-2.5 backdrop-blur-md">
+                  <span className="font-mono text-xs text-slate-200">{active.kelvinText}</span>
                   <div className="flex items-center gap-5 font-mono text-xs">
-                    <span className="text-zinc-400">
-                      Xuyên mưa <strong className="text-white">{active.rainPct}%</strong>
+                    <span className="text-slate-400">
+                      Xuyên mưa <strong className="text-amber-300">{active.rainPct}%</strong>
                     </span>
-                    <span className="text-zinc-400">
-                      Tầm xa <strong className="text-white">{effectiveDistance}m</strong>
+                    <span className="text-slate-400">
+                      Tầm xa <strong className="text-sky-300">{effectiveDistance}m</strong>
                     </span>
                   </div>
                 </div>
@@ -332,9 +333,9 @@ export function RainBeamSimulator({
             </div>
 
             {/* Right Clean Mode Switcher */}
-            <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#111114] p-4 lg:col-span-4">
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/12 bg-[#12141c] p-4 lg:col-span-4">
               <div className="space-y-2">
-                <p className="font-mono text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
+                <p className="font-mono text-[11px] font-semibold tracking-wider text-slate-300 uppercase">
                   Chế độ chiếu sáng
                 </p>
                 {BEAM_PROFILES.map((profile) => {
@@ -349,18 +350,18 @@ export function RainBeamSimulator({
                       }}
                       className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-3 text-left transition ${
                         selected
-                          ? "border-white bg-white/[0.08]"
-                          : "border-white/[0.08] bg-[#09090b] hover:border-white/25"
+                          ? "border-[#e11d2e] bg-[#e11d2e]/15"
+                          : "border-white/[0.08] bg-[#0a0b0f] hover:border-white/25"
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
                           {profile.id === "off" ? (
-                            <Moon className="h-3.5 w-3.5 text-zinc-500" />
+                            <Moon className="h-3.5 w-3.5 text-slate-500" />
                           ) : profile.id === "3000k" ? (
                             <CloudRain className="h-3.5 w-3.5 text-amber-400" />
                           ) : profile.id === "combo" ? (
-                            <Flame className="h-3.5 w-3.5 text-[#dc2626]" />
+                            <Flame className="h-3.5 w-3.5 text-[#f43f5e]" />
                           ) : (
                             <Sun className="h-3.5 w-3.5 text-sky-300" />
                           )}
@@ -368,9 +369,13 @@ export function RainBeamSimulator({
                             {profile.label}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-zinc-400">{profile.kelvinText}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">{profile.kelvinText}</p>
                       </div>
-                      <span className="font-mono text-[11px] text-zinc-400">
+                      <span
+                        className={`font-mono text-[11px] font-semibold ${
+                          selected ? "text-amber-300" : "text-slate-400"
+                        }`}
+                      >
                         {profile.distanceMeters}m
                       </span>
                     </button>
@@ -378,8 +383,8 @@ export function RainBeamSimulator({
                 })}
               </div>
 
-              <div className="rounded-md border border-white/[0.08] bg-[#09090b] px-3 py-2.5 font-mono text-[11px] text-zinc-400">
-                Gợi ý: <span className="text-white">Combo 5500K + 3000K</span> cho cả phố &amp; mưa đèo.
+              <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 font-mono text-[11px] text-amber-200">
+                Gợi ý: <span className="font-semibold text-white">Combo 5500K + 3000K</span> cho phố &amp; mưa đèo.
               </div>
             </div>
           </div>

@@ -169,18 +169,18 @@ export function CustomerReviewsSection({
       className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
       {/* Header */}
-      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-5 md:flex-row md:items-end">
-        <div className="flex flex-wrap items-baseline gap-3">
+      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-white/[0.1] pb-5 md:flex-row md:items-end">
+        <div className="flex flex-wrap items-baseline gap-3 border-l-[3px] border-[#e11d2e] pl-3.5">
           <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
             {fixedProduct ? `Đánh giá ${fixedProduct.nameVi}` : "Đánh giá khách hàng"}
           </h2>
           <div className="flex items-center gap-2.5 text-xs">
-            <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#111114] px-2 py-0.5 font-mono font-semibold text-white">
+            <span className="inline-flex items-center gap-1 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono font-semibold text-amber-300">
               <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
               {averageRating.toFixed(1)}
             </span>
-            <span className="font-mono text-zinc-500">
-              {reviews.length} đánh giá · {verifiedCount} đã mua
+            <span className="font-mono text-slate-400">
+              {reviews.length} đánh giá · <span className="text-emerald-400">{verifiedCount} đã mua</span>
             </span>
           </div>
         </div>

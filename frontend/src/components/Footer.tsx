@@ -2,14 +2,14 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.08] bg-[#09090b] py-12 text-xs text-zinc-400">
+    <footer className="border-t border-white/[0.1] bg-[#0a0b0f] py-12 text-xs text-slate-400">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="font-jp flex h-7 w-7 items-center justify-center rounded-md bg-[#dc2626] text-xs font-black text-white"
+                className="font-jp flex h-7 w-7 items-center justify-center rounded-md bg-[#e11d2e] text-xs font-black text-white"
               >
                 赤
               </span>

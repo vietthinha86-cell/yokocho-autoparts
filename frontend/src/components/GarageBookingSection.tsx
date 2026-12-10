@@ -196,12 +196,13 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
       className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
       <ScrollRevealStage variant="rise">
-        <div className="flex flex-col justify-between gap-2 border-b border-white/[0.08] pb-5 md:flex-row md:items-end">
-          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+        <div className="flex flex-col justify-between gap-2 border-b border-white/[0.1] pb-5 md:flex-row md:items-end">
+          <h2 className="font-display border-l-[3px] border-[#e11d2e] pl-3.5 text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
             Đặt lịch lắp đặt
           </h2>
-          <p className="font-mono text-xs text-zinc-400">
-            Tối đa 2 xe/khoang · Có ca 19:00 test đèn tối
+          <p className="font-mono text-xs text-slate-300">
+            Tối đa <span className="text-amber-300">2 xe/khoang</span> · Ca{" "}
+            <span className="text-sky-300">19:00</span> test đèn tối
           </p>
         </div>
       </ScrollRevealStage>
@@ -226,8 +227,8 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       onClick={() => setBranch(b.id)}
                       className={`cursor-pointer rounded-lg border p-3 text-left transition ${
                         selected
-                          ? "border-white bg-white/[0.08]"
-                          : "border-white/10 bg-[#09090b] hover:border-white/25"
+                          ? "border-[#e11d2e] bg-[#e11d2e]/15"
+                          : "border-white/10 bg-[#0a0b0f] hover:border-white/25"
                       }`}
                     >
                       <p className="font-display text-xs font-semibold text-white">{b.name}</p>
@@ -256,8 +257,8 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       onClick={() => setServiceType(svc.id)}
                       className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition ${
                         selected
-                          ? "border-white bg-white/[0.08] text-white"
-                          : "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25"
+                          ? "border-[#e11d2e] bg-[#e11d2e]/15 text-white"
+                          : "border-white/10 bg-[#0a0b0f] text-slate-300 hover:border-white/25"
                       }`}
                     >
                       <span className="text-xs font-medium text-white">{svc.label}</span>
@@ -294,8 +295,8 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       onClick={() => setBookingDate(d.iso)}
                       className={`cursor-pointer rounded-md border px-2 py-2 text-center transition ${
                         active
-                          ? "border-white bg-white text-zinc-950"
-                          : "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25"
+                          ? "border-[#e11d2e] bg-[#e11d2e] text-white"
+                          : "border-white/10 bg-[#0a0b0f] text-slate-300 hover:border-white/25"
                       }`}
                     >
                       <span className="block text-[10px] opacity-75">{d.dayLabel}</span>
@@ -317,10 +318,10 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                       onClick={() => setTimeSlot(slot.timeSlot)}
                       className={`cursor-pointer rounded-md border p-2 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${
                         selected
-                          ? "border-white bg-white/[0.1] text-white"
+                          ? "border-amber-400 bg-amber-500/15 text-white"
                           : slot.available
-                            ? "border-white/10 bg-[#09090b] text-zinc-300 hover:border-white/25"
-                            : "border-white/[0.06] bg-black/40 text-zinc-600"
+                            ? "border-white/10 bg-[#0a0b0f] text-slate-300 hover:border-amber-400/50"
+                            : "border-white/[0.06] bg-black/40 text-slate-600"
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1 font-mono text-xs font-semibold">
@@ -504,7 +505,7 @@ export function GarageBookingSection({ prefillOrderCode }: GarageBookingSectionP
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full cursor-pointer rounded-md bg-[#dc2626] py-2.5 text-xs font-semibold text-white transition hover:bg-[#b91c1c] disabled:opacity-50"
+                  className="w-full cursor-pointer rounded-md bg-[#e11d2e] py-2.5 text-xs font-semibold text-white transition hover:bg-[#f43f5e] disabled:opacity-50"
                 >
                   {submitting
                     ? "Đang giữ khoang..."

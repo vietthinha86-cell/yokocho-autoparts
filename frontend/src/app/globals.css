@@ -8,16 +8,17 @@
 }
 
 :root {
-  --bg-obsidian: #09090b;
-  --bg-lacquer: #0f0f12;
-  --bg-panel: #141418;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --crimson: #dc2626;
-  --crimson-bright: #ef4444;
-  --amber-lantern: #d97706;
-  --washi-text: #f4f4f5;
-  --ash-muted: #a1a1aa;
+  --bg-obsidian: #0a0b0f;
+  --bg-lacquer: #11131a;
+  --bg-panel: #151821;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --crimson: #e11d2e;
+  --crimson-bright: #f43f5e;
+  --amber-lantern: #f59e0b;
+  --laser-cyan: #38bdf8;
+  --washi-text: #f8fafc;
+  --ash-muted: #94a3b8;
 }
 
 html {
@@ -31,19 +32,16 @@ body {
   color: var(--washi-text);
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
-  background-image: radial-gradient(
-    ellipse 80% 45% at 50% 0%,
-    rgba(220, 38, 38, 0.08),
-    transparent 65%
-  );
+  background-image:
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(225, 29, 46, 0.13), transparent 62%),
+    radial-gradient(ellipse 45% 30% at 85% 22%, rgba(56, 189, 248, 0.06), transparent 60%);
 }
 
-/* Clean neutral canvas (replaces legacy red grid clutter) */
 .kumiko-grid {
   background-color: var(--bg-obsidian);
 }
 
-/* Architectural refined radii (replaces legacy sci-fi chamfer clip-paths site-wide) */
+/* Crisp architectural radii */
 .chamfer-sm {
   border-radius: 6px;
 }
@@ -56,22 +54,26 @@ body {
   border-radius: 12px;
 }
 
-/* Clean carbon-slate architectural surface */
+/* Gunmetal Carbon elevated surface */
 .yokocho-panel {
-  background-color: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.85);
+  background-color: #12141c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 20px 44px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .lantern-glow {
-  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.92);
 }
 
 .lantern-card {
   position: relative;
-  background-color: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.85);
+  background-color: #12141c;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 12px 30px -18px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease,
@@ -79,23 +81,23 @@ body {
 }
 
 .lantern-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.95);
+  transform: translateY(-3px);
+  border-color: rgba(225, 29, 46, 0.55);
+  box-shadow:
+    0 20px 42px -18px rgba(0, 0, 0, 0.95),
+    0 8px 24px -16px rgba(225, 29, 46, 0.32);
 }
 
-/* Natural photograph fidelity (no oversaturated filter) */
+/* Clean showroom photographic contrast */
 .photo-razor {
-  filter: none;
+  filter: contrast(1.05) saturate(1.1);
 }
 
-/* Vertical Japanese label utility */
 .vertical-jp {
   writing-mode: vertical-rl;
   text-orientation: upright;
 }
 
-/* Subtle breathing indicator only when needed */
 @keyframes lanternSway {
   0%,
   100% {
@@ -195,7 +197,7 @@ body {
   background-image: none;
 }
 
-/* Subtle, restrained scroll reveal (no blur or jarring scale) */
+/* Smooth restrained scroll reveal */
 .scroll-stage {
   will-change: transform, opacity;
   transition:
