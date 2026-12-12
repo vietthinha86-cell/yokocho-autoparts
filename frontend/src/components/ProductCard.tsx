@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatVnd } from "@/lib/api";
 import type { AutoPartProduct } from "@/types/autoparts";
 import { AnimatedProductVisual } from "./AnimatedProductVisual";
+import { TechGlassCard } from "./TechGlassCard";
 
 interface ProductCardProps {
   product: AutoPartProduct;
@@ -24,17 +25,17 @@ const STOCK_LABELS: Record<
   in_stock: {
     text: "Sẵn kho",
     dot: "bg-emerald-400",
-    classes: "border-emerald-500/30 bg-black/75 text-emerald-300",
+    classes: "border-emerald-500/35 bg-black/75 text-emerald-300",
   },
   low_stock: {
     text: "Sắp hết",
     dot: "bg-amber-400",
-    classes: "border-amber-500/40 bg-black/80 text-amber-300",
+    classes: "border-amber-500/45 bg-black/80 text-amber-300",
   },
   jdm_preorder: {
     text: "Đặt Nhật 7 ngày",
     dot: "bg-[#f43f5e]",
-    classes: "border-rose-500/40 bg-black/80 text-rose-300",
+    classes: "border-rose-500/45 bg-black/80 text-rose-300",
   },
 };
 
@@ -55,11 +56,11 @@ export function ProductCard({
       : 0;
 
   return (
-    <article className="lantern-card group flex flex-col overflow-hidden rounded-xl">
+    <TechGlassCard className="flex flex-col">
       {/* Studio product image */}
       <div
         onClick={() => onSelect(product)}
-        className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-white/[0.08] bg-[#0a0b0f]"
+        className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-white/[0.08] bg-[#07080c]"
       >
         <AnimatedProductVisual
           productId={product.id}
@@ -76,13 +77,13 @@ export function ProductCard({
         <div className="absolute top-3 right-3 left-3 z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-md ${stock.classes}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-xl ${stock.classes}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${stock.dot}`} />
               {stock.text}
             </span>
             {discountPct > 0 && (
-              <span className="rounded-full bg-[#e11d2e] px-2 py-1 font-mono text-[10px] font-bold text-white">
+              <span className="rounded-full bg-[#e11d2e] px-2 py-1 font-mono text-[10px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
                 -{discountPct}%
               </span>
             )}
@@ -97,7 +98,7 @@ export function ProductCard({
               }}
               title={isWishlisted ? "Bỏ khỏi yêu thích" : "Lưu vào yêu thích"}
               aria-label={`Yêu thích ${product.nameVi}`}
-              className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition ${
+              className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border backdrop-blur-xl transition active:scale-95 ${
                 isWishlisted
                   ? "border-[#e11d2e] bg-[#e11d2e] text-white"
                   : "border-white/15 bg-black/65 text-slate-300 hover:border-[#f43f5e] hover:text-[#f43f5e]"
@@ -109,22 +110,22 @@ export function ProductCard({
         </div>
 
         {/* Crisp 2px Racing Crimson accent line on hover */}
-        <div className="pointer-events-none absolute bottom-0 left-0 z-10 h-[2px] w-0 bg-[#e11d2e] transition-all duration-300 group-hover:w-full" />
+        <div className="pointer-events-none absolute bottom-0 left-0 z-10 h-[2px] w-0 bg-gradient-to-r from-[#e11d2e] via-amber-400 to-sky-400 transition-all duration-300 group-hover:w-full" />
       </div>
 
       {/* Product info & actions */}
-      <div className="flex flex-1 flex-col justify-between p-5">
+      <div className="relative z-10 flex flex-1 flex-col justify-between p-5">
         <div>
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="font-mono font-semibold tracking-wider text-[#f43f5e] uppercase">
               {product.brand}
             </span>
-            <span className="truncate font-mono text-sky-300/90">
+            <span className="truncate font-mono text-sky-300">
               {product.specs.wattage ?? product.specs.voltage ?? `BH ${product.specs.warrantyMonths}T`}
             </span>
           </div>
 
-          <h3 className="font-display mt-2 line-clamp-2 text-[15px] leading-snug font-semibold tracking-tight text-white transition-colors group-hover:text-slate-100">
+          <h3 className="font-display mt-2 line-clamp-2 text-[15px] leading-snug font-semibold tracking-tight text-white">
             <Link href={`/san-pham/${product.slug}`} className="hover:underline">
               {product.nameVi}
             </Link>
@@ -134,11 +135,11 @@ export function ProductCard({
         <div className="mt-5 flex items-end justify-between gap-2 border-t border-white/[0.08] pt-4">
           <div>
             {product.originalPriceVnd && (
-              <p className="font-mono text-xs text-slate-500 line-through">
+              <p className="font-mono text-xs text-slate-500 line-through tabular-nums">
                 {formatVnd(product.originalPriceVnd)}
               </p>
             )}
-            <p className="font-mono text-base font-bold text-amber-300">
+            <p className="font-mono text-base font-bold text-amber-300 tabular-nums">
               {formatVnd(product.priceVnd)}
             </p>
           </div>
@@ -150,10 +151,10 @@ export function ProductCard({
                 onClick={() => onToggleCompare(product)}
                 title={isCompared ? "Bỏ so sánh" : "So sánh thông số"}
                 aria-label={`So sánh ${product.nameVi}`}
-                className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border text-xs transition ${
+                className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border text-xs transition active:scale-95 ${
                   isCompared
                     ? "border-amber-400 bg-amber-400/20 text-amber-300"
-                    : "border-white/12 bg-[#0a0b0f] text-slate-400 hover:border-amber-400/60 hover:text-amber-300"
+                    : "border-white/12 bg-[#07080c] text-slate-400 hover:border-amber-400/60 hover:text-amber-300"
                 }`}
               >
                 <GitCompareArrows className="h-3.5 w-3.5" />
@@ -162,14 +163,14 @@ export function ProductCard({
             <button
               type="button"
               onClick={() => onSelect(product)}
-              className="h-8 cursor-pointer rounded-md border border-white/15 bg-[#0a0b0f] px-3 text-xs font-medium text-slate-200 transition hover:border-white/35 hover:text-white"
+              className="h-8 cursor-pointer rounded-md border border-white/15 bg-[#07080c] px-3 text-xs font-medium text-slate-200 transition hover:border-white/35 hover:text-white active:scale-95"
             >
               Chi tiết
             </button>
             <button
               type="button"
               onClick={() => onQuickAdd(product)}
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md bg-[#e11d2e] px-3 text-xs font-semibold text-white transition hover:bg-[#f43f5e]"
+              className="btn-machined-red inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-3 text-xs font-semibold text-white"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Thêm</span>
@@ -177,6 +178,6 @@ export function ProductCard({
           </div>
         </div>
       </div>
-    </article>
+    </TechGlassCard>
   );
 }

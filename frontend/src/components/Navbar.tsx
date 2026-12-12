@@ -125,7 +125,7 @@ export function Navbar({ cartCount, onOpenCart, onOpenAi }: NavbarProps) {
           <button
             type="button"
             onClick={onOpenCart}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#e11d2e] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#f43f5e]"
+            className="btn-machined-red inline-flex cursor-pointer items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold text-white"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span>Giỏ hàng</span>

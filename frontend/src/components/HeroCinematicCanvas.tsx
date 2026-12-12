@@ -27,10 +27,10 @@ interface BokehOrb {
 }
 
 const ACCENT_RGB: Record<HeroCinematicCanvasProps["accentHue"], [number, number, number]> = {
-  crimson: [220, 38, 38],
-  cool: [147, 197, 253],
+  crimson: [225, 29, 46],
+  cool: [56, 189, 248],
   amber: [245, 158, 11],
-  ruby: [239, 68, 68],
+  ruby: [244, 63, 94],
 };
 
 export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
@@ -59,7 +59,7 @@ export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
 
     function resize() {
       if (!canvas || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
@@ -67,16 +67,16 @@ export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const dropCount = Math.min(95, Math.max(42, Math.floor(width / 15)));
+      const dropCount = Math.min(100, Math.max(45, Math.floor(width / 14)));
       drops = Array.from({ length: dropCount }, () => {
         const depth = Math.random();
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          len: 14 + depth * 26,
-          speed: 7 + depth * 11,
-          alpha: 0.08 + depth * 0.16,
-          width: 0.6 + depth * 0.7,
+          len: 14 + depth * 28,
+          speed: 7.5 + depth * 11,
+          alpha: 0.09 + depth * 0.17,
+          width: 0.6 + depth * 0.75,
         };
       });
 
@@ -87,7 +87,7 @@ export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
         radius: 26 + Math.random() * 68,
         vx: (Math.random() - 0.5) * 0.22,
         vy: -0.06 - Math.random() * 0.16,
-        alpha: 0.035 + Math.random() * 0.055,
+        alpha: 0.038 + Math.random() * 0.055,
         phase: Math.random() * Math.PI * 2,
         tint: tints[idx % tints.length],
       }));
@@ -112,24 +112,56 @@ export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
       if (document.hidden || !ctx) return;
 
       time += 0.016;
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
 
       ctx.clearRect(0, 0, width, height);
 
       const [ar, ag, ab] = accentRef.current;
-
-      // 1. Subtle volumetric headlight atmosphere following cursor smoothly
       const gx = width * pointer.x;
       const gy = height * pointer.y;
-      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(width, height) * 0.42);
-      glow.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0.14)`);
-      glow.addColorStop(0.45, `rgba(${ar}, ${ag}, ${ab}, 0.05)`);
+
+      // 1. Adaptive Matrix-LED / LiDAR ultra-crisp optical scan beam (next-gen precision)
+      const scanY = ((time * 42) % (height + 160)) - 80;
+      const scanGrad = ctx.createLinearGradient(0, scanY - 36, 0, scanY + 36);
+      scanGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      scanGrad.addColorStop(0.5, `rgba(${ar}, ${ag}, ${ab}, 0.08)`);
+      scanGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = scanGrad;
+      ctx.fillRect(0, scanY - 36, width, 72);
+
+      // Hairline 0.75px optical laser scan edge
+      ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.24)`;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.35, scanY);
+      ctx.lineTo(width, scanY);
+      ctx.stroke();
+
+      // 2. Subtle cursor-reactive Adaptive Beam Cone + precision focal glint
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(width, height) * 0.4);
+      glow.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0.16)`);
+      glow.addColorStop(0.35, `rgba(56, 189, 248, 0.05)`);
       glow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Soft out-of-focus cinematic night bokeh orbs
+      // Ultra-crisp optical lens flare crosshair glint around pointer on right stage
+      if (pointer.x > 0.32) {
+        const crossLen = 28;
+        const flareGrad = ctx.createLinearGradient(gx - crossLen * 2, gy, gx + crossLen * 2, gy);
+        flareGrad.addColorStop(0, "rgba(255,255,255,0)");
+        flareGrad.addColorStop(0.5, "rgba(248,250,252,0.28)");
+        flareGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = flareGrad;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(gx - crossLen * 2, gy);
+        ctx.lineTo(gx + crossLen * 2, gy);
+        ctx.stroke();
+      }
+
+      // 3. Soft out-of-focus cinematic night bokeh orbs
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       for (const orb of orbs) {
@@ -162,7 +194,7 @@ export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
       }
       ctx.restore();
 
-      // 3. Realistic diagonal night rain catching ambient light
+      // 4. Razor-crisp diagonal night rain streaks catching beam light
       ctx.save();
       ctx.lineCap = "round";
       const windX = -1.6;
@@ -177,15 +209,14 @@ export function HeroCinematicCanvas({ accentHue }: HeroCinematicCanvasProps) {
           d.x = width + 40;
         }
 
-        // Slightly brighten raindrops near right-side headlight area
         const dx = (d.x - gx) / width;
         const dy = (d.y - gy) / height;
-        const nearLight = Math.max(0, 1 - Math.hypot(dx, dy) * 2.2);
-        const alpha = Math.min(0.45, d.alpha + nearLight * 0.22);
+        const nearLight = Math.max(0, 1 - Math.hypot(dx, dy) * 2.1);
+        const alpha = Math.min(0.52, d.alpha + nearLight * 0.26);
 
         ctx.strokeStyle =
-          nearLight > 0.25
-            ? `rgba(${Math.round(215 + (ar - 215) * 0.35)}, ${Math.round(220 + (ag - 220) * 0.35)}, ${Math.round(230 + (ab - 230) * 0.35)}, ${alpha.toFixed(3)})`
+          nearLight > 0.22
+            ? `rgba(${Math.round(220 + (ar - 220) * 0.38)}, ${Math.round(228 + (ag - 228) * 0.38)}, ${Math.round(240 + (ab - 240) * 0.38)}, ${alpha.toFixed(3)})`
             : `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
         ctx.lineWidth = d.width;
         ctx.beginPath();

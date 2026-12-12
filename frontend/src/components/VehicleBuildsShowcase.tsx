@@ -5,6 +5,7 @@ import Image from "next/image";
 import { formatVnd } from "@/lib/api";
 import type { AutoPartProduct, VehicleBuildCombo } from "@/types/autoparts";
 import { ScrollRevealStage } from "./ScrollRevealStage";
+import { TechGlassCard } from "./TechGlassCard";
 
 interface VehicleBuildsShowcaseProps {
   combos: VehicleBuildCombo[];
@@ -48,7 +49,7 @@ export function VehicleBuildsShowcase({
               delayMs={index * 60}
               className="flex h-full [&>*]:w-full"
             >
-              <article className="lantern-card group flex flex-col overflow-hidden rounded-xl">
+              <TechGlassCard className="flex flex-col">
                 <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.08] bg-black">
                   <Image
                     src={combo.image}
@@ -105,14 +106,14 @@ export function VehicleBuildsShowcase({
                     <button
                       type="button"
                       onClick={() => onAddCombo(comboParts)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#e11d2e] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#f43f5e]"
+                      className="btn-machined-red inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold text-white"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" />
                       <span>Chọn bộ</span>
                     </button>
                   </div>
                 </div>
-              </article>
+              </TechGlassCard>
             </ScrollRevealStage>
           );
         })}

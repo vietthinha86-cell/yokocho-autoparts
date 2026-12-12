@@ -26,8 +26,9 @@ export function FitmentBar({
   return (
     <section id="fitment" className="relative z-20 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
       <ScrollRevealStage variant="rise">
-        <div className="rounded-xl border border-white/12 border-t-2 border-t-[#e11d2e] bg-[#12141c] p-4 shadow-2xl shadow-black/75 sm:p-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="tech-beam-frame shadow-2xl shadow-black/80">
+          <div className="tech-beam-inner p-4 sm:p-5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <h2 className="font-display flex items-center gap-2 text-base font-semibold tracking-tight text-white">
               <Car className="h-4 w-4 text-[#f43f5e]" />
               <span>Tra cứu theo xe</span>
@@ -119,6 +120,7 @@ export function FitmentBar({
               </div>
             </div>
           )}
+          </div>
         </div>
       </ScrollRevealStage>
     </section>

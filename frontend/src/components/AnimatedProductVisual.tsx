@@ -26,7 +26,7 @@ export function AnimatedProductVisual({
         fill
         sizes={sizes}
         unoptimized={!src.startsWith("/")}
-        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        className="photo-razor object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
     </div>

@@ -145,9 +145,10 @@ export function RainBeamSimulator({
 
         <ScrollRevealStage variant="rise">
           <div className="grid gap-6 lg:grid-cols-12">
-            {/* Optical Stage */}
-            <div className="relative overflow-hidden rounded-xl border border-white/12 bg-[#12141c] lg:col-span-8">
-              <div className="relative h-80 w-full select-none sm:h-[430px]">
+            {/* Optical Stage with 1px Rotating Laser Border Beam */}
+            <div className="tech-beam-frame lg:col-span-8">
+              <div className="tech-beam-inner relative overflow-hidden">
+                <div className="relative h-80 w-full select-none sm:h-[430px]">
                 <div className="relative h-full w-full">
                   <Image
                     src="/images/alley-beam-stage.jpg"
@@ -329,6 +330,7 @@ export function RainBeamSimulator({
                     </span>
                   </div>
                 </div>
+              </div>
               </div>
             </div>
 
