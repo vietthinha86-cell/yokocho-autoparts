@@ -219,7 +219,7 @@ export function AkariAiDrawer({
         <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm">
           <div className="flex h-full w-full max-w-lg flex-col border-l border-red-600/70 bg-[#080306] shadow-[-24px_0_70px_rgba(225,29,46,0.4)]">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-red-900/50 bg-[#100408] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-white/[0.1] bg-[#100408] px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center border border-amber-400/60 bg-gradient-to-b from-[#e11d2e] to-[#6e0813] text-white shadow-[0_0_16px_rgba(225,29,46,0.55)]">
                   <Bot className="h-4 w-4" />
@@ -264,14 +264,14 @@ export function AkariAiDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng AKARI AI"
-                className="chamfer-sm cursor-pointer border border-red-800/60 p-1.5 text-zinc-300 hover:border-red-400 hover:text-white"
+                className="chamfer-sm cursor-pointer border border-white/[0.12] p-1.5 text-zinc-300 hover:border-red-400 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* A5: Quick Driving Style + Budget Customizer */}
-            <div className="border-b border-red-900/40 bg-[#0b0407] px-4 py-3">
+            <div className="border-b border-white/[0.09] bg-[#0b0e16] px-4 py-3">
               <div className="mb-2 flex items-center justify-between text-[11px]">
                 <span className="font-mono font-bold text-amber-300">
                   GHÉP COMBO AI THEO PHONG CÁCH LÁI:
@@ -314,7 +314,7 @@ export function AkariAiDrawer({
                       className={`chamfer-sm cursor-pointer border p-2 text-left transition ${
                         active
                           ? "border-[#ff4d5e] bg-red-950/60 text-white"
-                          : "border-red-900/45 bg-[#12060a] text-zinc-300 hover:border-red-500"
+                          : "border-white/[0.09] bg-[#12060a] text-zinc-300 hover:border-red-500"
                       }`}
                     >
                       <div className="flex items-center gap-1.5 text-[11px] font-bold">
@@ -360,7 +360,7 @@ export function AkariAiDrawer({
                     <p className="leading-relaxed">{msg.text}</p>
 
                     {msg.advice && (
-                      <div className="mt-3 space-y-2.5 border-t border-red-900/45 pt-3">
+                      <div className="mt-3 space-y-2.5 border-t border-white/[0.09] pt-3">
                         <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
                           {msg.advice.detectedVehicle && (
                             <span className="border border-sky-700/60 bg-sky-950/50 px-2 py-0.5 text-sky-200">
@@ -393,9 +393,9 @@ export function AkariAiDrawer({
                           {msg.advice.recommendedProducts.map((part) => (
                             <div
                               key={part.id}
-                              className="flex items-center gap-2.5 border border-red-900/45 bg-[#070305] p-2"
+                              className="flex items-center gap-2.5 border border-white/[0.09] bg-[#070305] p-2"
                             >
-                              <div className="relative h-12 w-14 shrink-0 overflow-hidden border border-red-900/50">
+                              <div className="relative h-12 w-14 shrink-0 overflow-hidden border border-white/[0.1]">
                                 <Image
                                   src={part.image}
                                   alt={part.nameVi}
@@ -485,7 +485,7 @@ export function AkariAiDrawer({
                     type="button"
                     disabled={loading}
                     onClick={() => void sendToAi({ text: q })}
-                    className="shrink-0 cursor-pointer border border-red-900/50 bg-[#14070b] px-2.5 py-1 text-[10px] text-zinc-300 hover:border-amber-400 hover:text-amber-200"
+                    className="shrink-0 cursor-pointer border border-white/[0.1] bg-[#12141c] px-2.5 py-1 text-[10px] text-zinc-300 hover:border-amber-400 hover:text-amber-200"
                   >
                     {q}
                   </button>
@@ -499,7 +499,7 @@ export function AkariAiDrawer({
                 e.preventDefault();
                 void sendToAi();
               }}
-              className="border-t border-red-800/50 bg-[#0d0407] p-3.5"
+              className="border-t border-white/[0.1] bg-[#0d0407] p-3.5"
             >
               {attachedImage && (
                 <div className="mb-2 flex items-center justify-between border border-amber-500/50 bg-amber-950/25 p-2 text-xs">
@@ -554,7 +554,7 @@ export function AkariAiDrawer({
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Gõ tên xe, ngân sách hoặc tải ảnh chóa đèn..."
-                  className="flex-1 border border-red-900/60 bg-[#070305] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="flex-1 border border-white/[0.12] bg-[#070305] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
                 <button
                   type="submit"

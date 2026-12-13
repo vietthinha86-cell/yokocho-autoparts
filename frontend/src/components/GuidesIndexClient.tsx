@@ -18,7 +18,6 @@ import {
   type TechnicalGuide,
 } from "@/data/guides";
 import { normalizeViText } from "@/lib/smartSearch";
-import { ChochinLantern } from "./ChochinLantern";
 import { Footer } from "./Footer";
 
 interface GuidesIndexClientProps {
@@ -42,17 +41,22 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
   }, [guides, selectedCategory, query]);
 
   return (
-    <div className="kumiko-grid min-h-screen bg-[#060406] text-[#f3ede8]">
-      <header className="sticky top-0 z-40 border-b border-red-800/45 bg-[#060305]/90 backdrop-blur-xl">
+    <div className="kumiko-grid min-h-screen bg-[#07080c] text-[#f3ede8]">
+      <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#07080c]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="group flex items-center gap-3">
-            <ChochinLantern kanji="誌" size="sm" sway={false} />
+            <span
+              aria-hidden="true"
+              className="font-jp flex h-8 w-8 items-center justify-center rounded-md bg-[#e11d2e] text-sm font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+            >
+              赤
+            </span>
             <div>
-              <p className="font-display text-sm font-bold tracking-[0.14em] text-white group-hover:text-[#ff4d5e]">
+              <p className="font-display text-sm font-bold tracking-[0.14em] text-white group-hover:text-[#f43f5e]">
                 AKARI YOKOCHO
               </p>
-              <p className="font-mono text-[10px] tracking-[0.18em] text-amber-300 uppercase">
-                CẨM NANG ĐỘ XE &amp; QUANG HỌC
+              <p className="font-mono text-[10px] tracking-[0.16em] text-amber-300 uppercase">
+                CẨM NANG KỸ THUẬT
               </p>
             </div>
           </Link>
@@ -67,7 +71,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
             </Link>
             <Link
               href="/"
-              className="chamfer-sm inline-flex items-center gap-1.5 border border-red-800/65 bg-[#12070b] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-red-400 hover:text-white"
+              className="chamfer-sm inline-flex items-center gap-1.5 border border-white/[0.12] bg-[#12141c] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-red-400 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Về Cửa Hàng
@@ -78,7 +82,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
 
       <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         {/* Hero */}
-        <section className="chamfer-md relative overflow-hidden border border-red-800/50 bg-gradient-to-br from-[#14070c] via-[#0a0508] to-[#060406] p-6 sm:p-10">
+        <section className="chamfer-md relative overflow-hidden border border-white/[0.1] bg-gradient-to-br from-[#141824] via-[#0d1017] to-[#07080c] p-6 sm:p-10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#e11d2e]/18 blur-3xl"
@@ -108,7 +112,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
                     className={`chamfer-sm cursor-pointer border px-3 py-1.5 text-xs font-semibold transition ${
                       active
                         ? "border-[#ff4d5e] bg-[#e11d2e]/25 text-white shadow-[0_0_16px_rgba(225,29,46,0.3)]"
-                        : "border-red-900/50 bg-[#0d0609] text-zinc-300 hover:border-red-500/70 hover:text-white"
+                        : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500/70 hover:text-white"
                     }`}
                   >
                     {cat.label}
@@ -124,7 +128,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Tìm: đăng kiểm, 3000K, H4..."
-                className="chamfer-sm w-full border border-red-900/60 bg-[#0a0508] py-2 pr-3 pl-9 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff4d5e] focus:outline-none"
+                className="chamfer-sm w-full border border-white/[0.12] bg-[#0b0e16] py-2 pr-3 pl-9 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff4d5e] focus:outline-none"
               />
             </label>
           </div>
@@ -135,7 +139,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
           {filtered.map((guide) => (
             <article
               key={guide.slug}
-              className="chamfer-md group flex flex-col overflow-hidden border border-red-900/45 bg-[#0d060a]/90 transition hover:border-[#ff4d5e]/75 hover:shadow-[0_0_30px_rgba(225,29,46,0.2)]"
+              className="chamfer-md group flex flex-col overflow-hidden border border-white/[0.09] bg-[#12141c]/90 transition hover:border-[#ff4d5e]/75 hover:shadow-[0_0_30px_rgba(225,29,46,0.2)]"
             >
               <Link href={`/cam-nang/${guide.slug}`} className="relative block h-52 overflow-hidden">
                 <Image
@@ -171,7 +175,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
                   {guide.excerpt}
                 </p>
 
-                <ul className="mt-4 space-y-1.5 border-t border-red-950/70 pt-4 text-xs text-zinc-400">
+                <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-4 text-xs text-zinc-400">
                   {guide.highlights.slice(0, 2).map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
@@ -198,7 +202,7 @@ export function GuidesIndexClient({ guides }: GuidesIndexClientProps) {
         </section>
 
         {filtered.length === 0 && (
-          <div className="chamfer-md mt-8 border border-red-900/50 bg-[#0d0609] p-10 text-center">
+          <div className="chamfer-md mt-8 border border-white/[0.1] bg-[#12141c] p-10 text-center">
             <p className="text-sm text-zinc-300">
               Không tìm thấy bài viết nào khớp với từ khóa &ldquo;{query}&rdquo;.
             </p>

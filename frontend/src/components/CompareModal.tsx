@@ -39,7 +39,7 @@ export function CompareModal({
             {selectedProducts.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center gap-2 border border-red-800/60 bg-[#17090e] py-1 pr-1.5 pl-1.5 text-xs text-zinc-100"
+                className="flex items-center gap-2 border border-white/[0.12] bg-[#17090e] py-1 pr-1.5 pl-1.5 text-xs text-zinc-100"
               >
                 <Image
                   src={p.image}
@@ -90,7 +90,7 @@ export function CompareModal({
           aria-modal="true"
         >
           <div className="yokocho-panel chamfer-md relative max-h-[90vh] w-full max-w-5xl overflow-y-auto border-red-500/75 p-6 shadow-[0_0_70px_rgba(225,29,46,0.48)]">
-            <div className="flex items-center justify-between border-b border-red-900/45 pb-4">
+            <div className="flex items-center justify-between border-b border-white/[0.09] pb-4">
               <div>
                 <p className="font-mono text-xs font-bold tracking-widest text-[#ff4d5e] uppercase">
                   SPECIFICATION MATRIX // Bảng Đối Chiếu Thông Số
@@ -112,11 +112,11 @@ export function CompareModal({
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-red-900/45">
+                  <tr className="border-b border-white/[0.09]">
                     <th className="w-40 py-3 pr-4 font-mono text-zinc-400 uppercase">Hạng Mục</th>
                     {selectedProducts.map((p) => (
                       <th key={p.id} className="w-60 px-3 py-3 align-top">
-                        <div className="relative mb-2.5 aspect-[16/10] w-full overflow-hidden border border-red-800/45 bg-black">
+                        <div className="relative mb-2.5 aspect-[16/10] w-full overflow-hidden border border-white/[0.1] bg-black">
                           <Image
                             src={p.image}
                             alt={p.nameVi}
@@ -134,7 +134,7 @@ export function CompareModal({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-red-950/60">
+                <tbody className="divide-y divide-white/[0.08]">
                   <tr>
                     <td className="py-3 pr-4 font-mono text-zinc-400">Giá bán</td>
                     {selectedProducts.map((p) => (

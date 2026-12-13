@@ -228,8 +228,8 @@ export function CartDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm">
-      <div className="flex h-full w-full max-w-md flex-col border-l border-red-700/60 bg-[#090407] shadow-[-20px_0_60px_rgba(225,29,46,0.34)]">
-        <div className="flex items-center justify-between border-b border-red-900/45 px-5 py-4">
+      <div className="flex h-full w-full max-w-md flex-col border-l border-red-700/60 bg-[#0b0e16] shadow-[-20px_0_60px_rgba(225,29,46,0.34)]">
+        <div className="flex items-center justify-between border-b border-white/[0.09] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-[#ff4d5e]" />
             <div>
@@ -248,7 +248,7 @@ export function CartDrawer({
               onClose();
             }}
             aria-label="Đóng giỏ hàng"
-            className="chamfer-sm cursor-pointer border border-red-800/60 p-1.5 text-zinc-300 hover:border-red-500 hover:text-white"
+            className="chamfer-sm cursor-pointer border border-white/[0.12] p-1.5 text-zinc-300 hover:border-red-500 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -270,7 +270,7 @@ export function CartDrawer({
               </p>
 
               {/* VietQR Bank Transfer Box */}
-              <div className="mt-4 border border-red-800/50 bg-[#0b0407] p-3.5">
+              <div className="mt-4 border border-white/[0.1] bg-[#0b0e16] p-3.5">
                 <div className="mb-2.5 flex items-center justify-between text-[11px] font-bold tracking-wider text-amber-300 uppercase">
                   <span className="inline-flex items-center gap-1.5">
                     <QrCode className="h-3.5 w-3.5 text-[#ff4d5e]" />
@@ -293,7 +293,7 @@ export function CartDrawer({
                   </div>
                 )}
 
-                <div className="mt-3 space-y-2 border-t border-red-900/40 pt-3 text-xs">
+                <div className="mt-3 space-y-2 border-t border-white/[0.09] pt-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-zinc-400">Ngân hàng</span>
                     <span className="font-semibold text-zinc-100">{BANK_INFO.bankName}</span>
@@ -311,7 +311,7 @@ export function CartDrawer({
                       <button
                         type="button"
                         onClick={() => copyValue("account", BANK_INFO.accountNumber)}
-                        className="cursor-pointer border border-red-800/60 bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 hover:border-amber-400"
+                        className="cursor-pointer border border-white/[0.12] bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 hover:border-amber-400"
                       >
                         {copiedField === "account" ? (
                           <Check className="inline h-3 w-3 text-emerald-300" />
@@ -330,7 +330,7 @@ export function CartDrawer({
                       <button
                         type="button"
                         onClick={() => copyValue("memo", successOrder.orderCode)}
-                        className="cursor-pointer border border-red-800/60 bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 hover:border-amber-400"
+                        className="cursor-pointer border border-white/[0.12] bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 hover:border-amber-400"
                       >
                         {copiedField === "memo" ? (
                           <Check className="inline h-3 w-3 text-emerald-300" />
@@ -400,7 +400,7 @@ export function CartDrawer({
               </div>
             </div>
           ) : items.length === 0 ? (
-            <div className="chamfer-md flex h-56 flex-col items-center justify-center border border-dashed border-red-800/50 text-center">
+            <div className="chamfer-md flex h-56 flex-col items-center justify-center border border-dashed border-white/[0.1] text-center">
               <ShoppingBag className="h-8 w-8 text-red-900" />
               <p className="mt-3 text-sm font-medium text-zinc-200">Giỏ hàng đang trống</p>
               <p className="mt-1 text-xs text-zinc-500">
@@ -410,7 +410,7 @@ export function CartDrawer({
           ) : (
             <>
               {/* Free ship progress */}
-              <div className="mb-4 border border-red-900/45 bg-[#11070b] p-3">
+              <div className="mb-4 border border-white/[0.09] bg-[#12141c] p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="flex items-center gap-1.5 text-zinc-200">
                     <Truck className="h-3.5 w-3.5 text-amber-400" />
@@ -432,7 +432,7 @@ export function CartDrawer({
                 {items.map((item) => (
                   <div
                     key={`${item.product.id}-${item.selectedKelvin}`}
-                    className="flex gap-3 border border-red-900/40 bg-[#11070b] p-3"
+                    className="flex gap-3 border border-white/[0.09] bg-[#12141c] p-3"
                   >
                     <Image
                       src={item.product.image}
@@ -440,7 +440,7 @@ export function CartDrawer({
                       width={64}
                       height={64}
                       unoptimized={!item.product.image.startsWith("/")}
-                      className="photo-razor h-16 w-16 border border-red-800/45 object-cover"
+                      className="photo-razor h-16 w-16 border border-white/[0.1] object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-[#f3ede8]">
@@ -459,7 +459,7 @@ export function CartDrawer({
                             onClick={() =>
                               onUpdateQty(item.product.id, item.selectedKelvin, -1)
                             }
-                            className="cursor-pointer border border-red-900/60 p-1 text-zinc-200 hover:border-red-500 hover:text-white"
+                            className="cursor-pointer border border-white/[0.12] p-1 text-zinc-200 hover:border-red-500 hover:text-white"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -469,7 +469,7 @@ export function CartDrawer({
                             onClick={() =>
                               onUpdateQty(item.product.id, item.selectedKelvin, 1)
                             }
-                            className="cursor-pointer border border-red-900/60 p-1 text-zinc-200 hover:border-red-500 hover:text-white"
+                            className="cursor-pointer border border-white/[0.12] p-1 text-zinc-200 hover:border-red-500 hover:text-white"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
@@ -487,7 +487,7 @@ export function CartDrawer({
                 ))}
               </div>
 
-              <form onSubmit={handleCheckout} className="mt-6 space-y-3 border-t border-red-900/45 pt-5">
+              <form onSubmit={handleCheckout} className="mt-6 space-y-3 border-t border-white/[0.09] pt-5">
                 <p className="font-mono text-xs font-bold tracking-wider text-[#ff4d5e] uppercase">
                   Thông Tin Giao Hàng &amp; Xác Nhận Chân Giắc
                 </p>
@@ -531,7 +531,7 @@ export function CartDrawer({
                     )}
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border border-red-900/50 bg-[#12070b] px-3 py-2 text-[11px] text-zinc-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border border-white/[0.1] bg-[#12141c] px-3 py-2 text-[11px] text-zinc-300">
                     <span>Mua nhanh không cần tài khoản</span>
                     <Link
                       href="/dang-nhap?next=/"
@@ -549,7 +549,7 @@ export function CartDrawer({
                   value={effectiveCustomerName}
                   onChange={(e) => setDraftName(e.target.value)}
                   placeholder="Họ và tên người nhận *"
-                  className="w-full border border-red-900/55 bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                  className="w-full border border-white/[0.1] bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
                 />
                 <input
                   required
@@ -557,14 +557,14 @@ export function CartDrawer({
                   value={effectivePhone}
                   onChange={(e) => setDraftPhone(e.target.value)}
                   placeholder="Số điện thoại (Zalo) *"
-                  className="w-full border border-red-900/55 bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                  className="w-full border border-white/[0.1] bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
                 />
                 <input
                   type="text"
                   value={effectiveVehicleInfo}
                   onChange={(e) => setDraftVehicle(e.target.value)}
                   placeholder="Dòng xe & đời xe (VD: Honda Civic 2022)"
-                  className="w-full border border-red-900/55 bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                  className="w-full border border-white/[0.1] bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
                 />
                 <input
                   required
@@ -572,18 +572,18 @@ export function CartDrawer({
                   value={effectiveShippingAddress}
                   onChange={(e) => setDraftAddress(e.target.value)}
                   placeholder="Địa chỉ nhận hàng *"
-                  className="w-full border border-red-900/55 bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                  className="w-full border border-white/[0.1] bg-[#14090e] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
                 />
                 <textarea
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ghi chú lắp đặt / chân bóng..."
-                  className="w-full border border-red-900/55 bg-[#14090e] px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                  className="w-full border border-white/[0.1] bg-[#14090e] px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
                 />
 
                 {/* Voucher Promo Box */}
-                <div className="space-y-2 border border-amber-600/40 bg-[#12070b] p-3">
+                <div className="space-y-2 border border-amber-600/40 bg-[#12141c] p-3">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="inline-flex items-center gap-1.5 font-mono font-bold text-amber-300 uppercase">
                       <Tag className="h-3.5 w-3.5 text-[#ff4d5e]" />
@@ -610,7 +610,7 @@ export function CartDrawer({
                       value={voucherInput}
                       onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                       placeholder="Nhập mã (VD: YOKOCHO10)"
-                      className="min-w-0 flex-1 border border-red-900/55 bg-[#090407] px-3 py-1.5 font-mono text-xs text-amber-200 uppercase placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                      className="min-w-0 flex-1 border border-white/[0.1] bg-[#0b0e16] px-3 py-1.5 font-mono text-xs text-amber-200 uppercase placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
                     />
                     <button
                       type="button"
@@ -635,7 +635,7 @@ export function CartDrawer({
                             className={`cursor-pointer border px-2 py-0.5 font-mono text-[10px] transition ${
                               isSelected
                                 ? "border-emerald-400 bg-emerald-950/70 font-bold text-emerald-200"
-                                : "border-red-900/60 bg-black/50 text-zinc-300 hover:border-amber-400 hover:text-amber-200"
+                                : "border-white/[0.12] bg-black/50 text-zinc-300 hover:border-amber-400 hover:text-amber-200"
                             }`}
                           >
                             {v.code} ·{" "}
@@ -671,7 +671,7 @@ export function CartDrawer({
                   </p>
                 )}
 
-                <div className="space-y-1.5 border border-red-900/40 bg-[#11070b] p-3 text-xs">
+                <div className="space-y-1.5 border border-white/[0.09] bg-[#12141c] p-3 text-xs">
                   <div className="flex justify-between text-zinc-300">
                     <span>Tạm tính</span>
                     <span className="font-mono">{formatVnd(subtotal)}</span>

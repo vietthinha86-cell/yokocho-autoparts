@@ -118,7 +118,7 @@ export function CustomerAuthClient() {
           </span>
         </div>
 
-        <div className="mt-4 border-b border-red-900/45 pb-4">
+        <div className="mt-4 border-b border-white/[0.09] pb-4">
           <h1 className="font-display text-xl font-bold text-white sm:text-2xl">
             {mode === "login"
               ? "Đăng Nhập Tài Khoản Khách Hàng"
@@ -138,7 +138,7 @@ export function CustomerAuthClient() {
               className={`chamfer-sm flex cursor-pointer items-center justify-center gap-1.5 border py-2 text-xs font-bold transition ${
                 mode === "login"
                   ? "border-red-400 bg-[#e11d2e] text-white shadow-[0_0_18px_rgba(225,29,46,0.4)]"
-                  : "border-red-900/55 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                  : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
               }`}
             >
               <KeyRound className="h-3.5 w-3.5" />
@@ -153,7 +153,7 @@ export function CustomerAuthClient() {
               className={`chamfer-sm flex cursor-pointer items-center justify-center gap-1.5 border py-2 text-xs font-bold transition ${
                 mode === "register"
                   ? "border-red-400 bg-[#e11d2e] text-white shadow-[0_0_18px_rgba(225,29,46,0.4)]"
-                  : "border-red-900/55 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                  : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
               }`}
             >
               <UserPlus className="h-3.5 w-3.5" />
@@ -180,7 +180,7 @@ export function CustomerAuthClient() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="VD: 0909888777 hoặc khachhang@akari.vn"
-                  className="w-full border border-red-900/60 bg-[#090406] py-2.5 pr-3 pl-9 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2.5 pr-3 pl-9 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -201,7 +201,7 @@ export function CustomerAuthClient() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Nhập mật khẩu tài khoản"
-                  className="w-full border border-red-900/60 bg-[#090406] py-2.5 pr-3 pl-9 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2.5 pr-3 pl-9 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -248,7 +248,7 @@ export function CustomerAuthClient() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="VD: Nguyễn Minh Quân"
-                  className="w-full border border-red-900/60 bg-[#090406] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -265,7 +265,7 @@ export function CustomerAuthClient() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0909xxxxxx"
-                  className="w-full border border-red-900/60 bg-[#090406] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -281,7 +281,7 @@ export function CustomerAuthClient() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full border border-red-900/60 bg-[#090406] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -297,7 +297,7 @@ export function CustomerAuthClient() {
                   value={vehicleInfo}
                   onChange={(e) => setVehicleInfo(e.target.value)}
                   placeholder="VD: Honda Civic RS 2023 hoặc Ford Ranger 2024"
-                  className="w-full border border-red-900/60 bg-[#090406] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -313,7 +313,7 @@ export function CustomerAuthClient() {
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="Số nhà, đường, quận/huyện, tỉnh/thành..."
-                  className="w-full border border-red-900/60 bg-[#090406] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#0b0e16] py-2 pr-3 pl-9 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -329,7 +329,7 @@ export function CustomerAuthClient() {
                 value={regPassword}
                 onChange={(e) => setRegPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full border border-red-900/60 bg-[#090406] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                className="w-full border border-white/[0.12] bg-[#0b0e16] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
               />
             </div>
 
@@ -344,7 +344,7 @@ export function CustomerAuthClient() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full border border-red-900/60 bg-[#090406] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                className="w-full border border-white/[0.12] bg-[#0b0e16] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
               />
             </div>
 
@@ -367,7 +367,7 @@ export function CustomerAuthClient() {
           </form>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-red-900/40 pt-3 text-[11px] text-zinc-400">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.09] pt-3 text-[11px] text-zinc-400">
           <span>Mua nhanh không cần đăng nhập vẫn dùng bình thường tại Giỏ hàng.</span>
           <Link href="/admin/login" className="font-mono text-zinc-500 hover:text-amber-300">
             Admin Xưởng →

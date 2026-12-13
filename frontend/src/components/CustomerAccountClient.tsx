@@ -304,12 +304,12 @@ export function CustomerAccountClient({
 
   return (
     <div className="kumiko-grid min-h-screen pb-16">
-      <header className="sticky top-0 z-40 border-b border-red-800/50 bg-[#070306]/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#070306]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="chamfer-sm inline-flex items-center gap-1.5 border border-red-900/60 bg-[#14070b] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-red-500"
+              className="chamfer-sm inline-flex items-center gap-1.5 border border-white/[0.12] bg-[#12141c] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-red-500"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-amber-300" />
               <span>Về Storefront</span>
@@ -339,7 +339,7 @@ export function CustomerAccountClient({
             <button
               type="button"
               onClick={reloadSession}
-              className="chamfer-sm inline-flex cursor-pointer items-center gap-1 border border-red-900/60 bg-[#14070b] px-3 py-1.5 font-semibold text-zinc-200 hover:border-amber-400"
+              className="chamfer-sm inline-flex cursor-pointer items-center gap-1 border border-white/[0.12] bg-[#12141c] px-3 py-1.5 font-semibold text-zinc-200 hover:border-amber-400"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Làm Mới</span>
@@ -415,14 +415,14 @@ export function CustomerAccountClient({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mt-6 flex flex-wrap gap-2 border-b border-red-900/45 pb-4 text-xs font-bold">
+        <div className="mt-6 flex flex-wrap gap-2 border-b border-white/[0.09] pb-4 text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab("orders")}
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "orders"
                 ? "border-red-400 bg-[#e11d2e] text-white"
-                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
             }`}
           >
             <ClipboardList className="h-3.5 w-3.5" />
@@ -435,7 +435,7 @@ export function CustomerAccountClient({
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "loyalty"
                 ? "border-amber-400 bg-gradient-to-r from-[#b45309] to-[#e11d2e] text-white"
-                : "border-amber-700/60 bg-[#12070b] text-amber-200 hover:border-amber-400"
+                : "border-amber-700/60 bg-[#12141c] text-amber-200 hover:border-amber-400"
             }`}
           >
             <Award className="h-3.5 w-3.5" />
@@ -448,7 +448,7 @@ export function CustomerAccountClient({
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "wishlist"
                 ? "border-red-400 bg-[#e11d2e] text-white"
-                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
             }`}
           >
             <Heart className="h-3.5 w-3.5" />
@@ -461,7 +461,7 @@ export function CustomerAccountClient({
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "bookings"
                 ? "border-red-400 bg-[#e11d2e] text-white"
-                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
             }`}
           >
             <Wrench className="h-3.5 w-3.5" />
@@ -474,7 +474,7 @@ export function CustomerAccountClient({
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "garage"
                 ? "border-red-400 bg-[#e11d2e] text-white"
-                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
             }`}
           >
             <CarFront className="h-3.5 w-3.5" />
@@ -487,7 +487,7 @@ export function CustomerAccountClient({
             className={`chamfer-sm inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 transition ${
               activeTab === "profile"
                 ? "border-red-400 bg-[#e11d2e] text-white"
-                : "border-red-900/50 bg-[#12070b] text-zinc-300 hover:border-red-500"
+                : "border-white/[0.1] bg-[#12141c] text-zinc-300 hover:border-red-500"
             }`}
           >
             <UserCheck className="h-3.5 w-3.5" />
@@ -521,9 +521,9 @@ export function CustomerAccountClient({
                 return (
                   <div
                     key={order.orderCode}
-                    className="yokocho-panel chamfer-md border border-red-900/55 p-5 text-xs"
+                    className="yokocho-panel chamfer-md border border-white/[0.1] p-5 text-xs"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-red-900/40 pb-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.09] pb-3.5">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-sm font-bold text-amber-300">
@@ -576,7 +576,7 @@ export function CustomerAccountClient({
                       {order.items.map((item, idx) => (
                         <div
                           key={`${order.orderCode}-${item.productId}-${idx}`}
-                          className="flex flex-wrap items-center justify-between gap-2 bg-[#090407] px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 bg-[#0b0e16] px-3 py-2"
                         >
                           <span className="text-zinc-200">
                             <strong className="text-white">{item.nameVi}</strong>{" "}
@@ -603,7 +603,7 @@ export function CustomerAccountClient({
                       </button>
                       <Link
                         href={`/?lookup=${encodeURIComponent(order.orderCode)}#order-lookup`}
-                        className="chamfer-sm border border-red-900/60 bg-[#14070b] px-3 py-1.5 font-semibold text-zinc-200 hover:border-red-400"
+                        className="chamfer-sm border border-white/[0.12] bg-[#12141c] px-3 py-1.5 font-semibold text-zinc-200 hover:border-red-400"
                       >
                         Xem Tiến Độ 4 Bước
                       </Link>
@@ -673,7 +673,7 @@ export function CustomerAccountClient({
               )}
 
               {loyalty?.perks && (
-                <ul className="mt-4 grid gap-2 border-t border-red-900/40 pt-4 text-xs text-zinc-200 sm:grid-cols-3">
+                <ul className="mt-4 grid gap-2 border-t border-white/[0.09] pt-4 text-xs text-zinc-200 sm:grid-cols-3">
                   {loyalty.perks.map((perk) => (
                     <li key={perk} className="flex items-start gap-2">
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
@@ -736,7 +736,7 @@ export function CustomerAccountClient({
                 return (
                   <div
                     key={pack.id}
-                    className="yokocho-panel chamfer-md flex flex-col justify-between gap-4 border border-red-900/55 p-5 text-xs"
+                    className="yokocho-panel chamfer-md flex flex-col justify-between gap-4 border border-white/[0.1] p-5 text-xs"
                   >
                     <div>
                       <div className="flex items-center justify-between">
@@ -799,10 +799,10 @@ export function CustomerAccountClient({
                 {wishlistedProducts.map((product) => (
                   <div
                     key={product.id}
-                    className="yokocho-panel chamfer-sm flex flex-col justify-between gap-3 border border-red-900/55 p-4 text-xs"
+                    className="yokocho-panel chamfer-sm flex flex-col justify-between gap-3 border border-white/[0.1] p-4 text-xs"
                   >
                     <div className="flex gap-3">
-                      <div className="relative h-20 w-24 shrink-0 overflow-hidden border border-red-800/50 bg-black">
+                      <div className="relative h-20 w-24 shrink-0 overflow-hidden border border-white/[0.1] bg-black">
                         <Image
                           src={product.image}
                           alt={product.nameVi}
@@ -826,7 +826,7 @@ export function CustomerAccountClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-red-900/40 pt-3">
+                    <div className="flex items-center justify-between gap-2 border-t border-white/[0.09] pt-3">
                       <button
                         type="button"
                         onClick={() => toggleStoredWishlistItem(product.id)}
@@ -879,7 +879,7 @@ export function CustomerAccountClient({
                 return (
                   <div
                     key={bk.bookingCode}
-                    className="yokocho-panel chamfer-md flex flex-wrap items-start justify-between gap-4 border border-red-900/55 p-5 text-xs"
+                    className="yokocho-panel chamfer-md flex flex-wrap items-start justify-between gap-4 border border-white/[0.1] p-5 text-xs"
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -892,7 +892,7 @@ export function CustomerAccountClient({
                           {statusMeta.label}
                         </span>
                         {bk.orderCode && (
-                          <span className="border border-red-800/60 bg-red-950/40 px-2 py-0.5 font-mono text-[10px] text-red-200">
+                          <span className="border border-white/[0.12] bg-red-950/40 px-2 py-0.5 font-mono text-[10px] text-red-200">
                             Đơn {bk.orderCode}
                           </span>
                         )}
@@ -933,7 +933,7 @@ export function CustomerAccountClient({
                 customer.garageVehicles.map((v) => (
                   <div
                     key={v.id}
-                    className="yokocho-panel chamfer-md flex flex-wrap items-start justify-between gap-3 border border-red-900/55 p-5 text-xs"
+                    className="yokocho-panel chamfer-md flex flex-wrap items-start justify-between gap-3 border border-white/[0.1] p-5 text-xs"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -979,7 +979,7 @@ export function CustomerAccountClient({
 
             <form
               onSubmit={handleAddVehicle}
-              className="yokocho-panel chamfer-md space-y-3.5 border border-red-800/60 p-5 text-xs lg:col-span-5"
+              className="yokocho-panel chamfer-md space-y-3.5 border border-white/[0.12] p-5 text-xs lg:col-span-5"
             >
               <p className="font-mono text-[11px] font-bold tracking-widest text-[#ff4d5e] uppercase">
                 ADD TO GARAGE // Thêm Xe Của Bạn
@@ -992,7 +992,7 @@ export function CustomerAccountClient({
                 <select
                   value={carMake}
                   onChange={(e) => setCarMake(e.target.value)}
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
                 >
                   {makeOptions.map((m) => (
                     <option key={m} value={m}>
@@ -1015,7 +1015,7 @@ export function CustomerAccountClient({
                     value={carModel}
                     onChange={(e) => setCarModel(e.target.value)}
                     placeholder="VD: Civic RS / Vios G"
-                    className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1026,7 +1026,7 @@ export function CustomerAccountClient({
                     value={carYear}
                     onChange={(e) => setCarYear(e.target.value)}
                     placeholder="2023"
-                    className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 font-mono text-white focus:border-red-500 focus:outline-none"
+                    className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 font-mono text-white focus:border-red-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1039,7 +1039,7 @@ export function CustomerAccountClient({
                   value={carNickname}
                   onChange={(e) => setCarNickname(e.target.value)}
                   placeholder="VD: Xế Đêm đi làm"
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
 
@@ -1051,7 +1051,7 @@ export function CustomerAccountClient({
                   value={carNote}
                   onChange={(e) => setCarNote(e.target.value)}
                   placeholder="VD: Đang đi bi gầm 3000K, muốn lên thêm Bi-LED"
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
 
@@ -1073,7 +1073,7 @@ export function CustomerAccountClient({
             onSubmit={handleSaveProfile}
             className="yokocho-panel chamfer-md mt-6 max-w-2xl space-y-4 border border-red-800/55 p-6 text-xs"
           >
-            <div className="flex items-center justify-between border-b border-red-900/45 pb-3">
+            <div className="flex items-center justify-between border-b border-white/[0.09] pb-3">
               <div>
                 <p className="font-mono text-[11px] font-bold tracking-widest text-[#ff4d5e] uppercase">
                   PROFILE SETTINGS // Hồ Sơ Giao Hàng &amp; Bảo Mật
@@ -1094,7 +1094,7 @@ export function CustomerAccountClient({
                   required
                   value={effectiveName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
                 />
               </div>
 
@@ -1106,7 +1106,7 @@ export function CustomerAccountClient({
                   type="tel"
                   value={effectivePhone}
                   onChange={(e) => setDraftPhone(e.target.value)}
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 font-mono text-white focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 font-mono text-white focus:border-red-500 focus:outline-none"
                 />
               </div>
 
@@ -1118,7 +1118,7 @@ export function CustomerAccountClient({
                   type="email"
                   value={effectiveEmail}
                   onChange={(e) => setDraftEmail(e.target.value)}
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
                 />
               </div>
 
@@ -1130,12 +1130,12 @@ export function CustomerAccountClient({
                   value={effectiveAddress}
                   onChange={(e) => setDraftAddress(e.target.value)}
                   placeholder="Số nhà, đường, quận/huyện, tỉnh/thành..."
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="grid gap-4 border-t border-red-900/45 pt-4 sm:grid-cols-2">
+            <div className="grid gap-4 border-t border-white/[0.09] pt-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block font-semibold text-zinc-300">
                   Mật khẩu hiện tại (nếu muốn đổi)
@@ -1145,7 +1145,7 @@ export function CustomerAccountClient({
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Bỏ trống nếu không đổi"
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -1157,7 +1157,7 @@ export function CustomerAccountClient({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Nhập mật khẩu mới"
-                  className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                 />
               </div>
             </div>

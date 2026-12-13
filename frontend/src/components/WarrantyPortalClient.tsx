@@ -195,12 +195,12 @@ export function WarrantyPortalClient({
   return (
     <div className="kumiko-grid min-h-screen pb-20">
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-red-800/50 bg-[#070306]/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#070306]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="chamfer-sm inline-flex items-center gap-1.5 border border-red-900/60 bg-[#14070b] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-red-500"
+              className="chamfer-sm inline-flex items-center gap-1.5 border border-white/[0.12] bg-[#12141c] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-red-500"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-amber-300" />
               <span>Về Storefront</span>
@@ -227,7 +227,7 @@ export function WarrantyPortalClient({
 
       <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
         {/* Hero Search Card */}
-        <section className="yokocho-panel chamfer-md border border-red-800/60 p-6 sm:p-8">
+        <section className="yokocho-panel chamfer-md border border-white/[0.12] p-6 sm:p-8">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.18em] text-emerald-300 uppercase">
               <ShieldCheck className="h-4 w-4" />
@@ -256,7 +256,7 @@ export function WarrantyPortalClient({
                 value={queryInput}
                 onChange={(e) => setQueryInput(e.target.value)}
                 placeholder="VD: 0909888777 hoặc YKC-DEMO-01 hoặc WR-DEMO-01..."
-                className="w-full border border-red-800/70 bg-[#080305] py-3 pr-4 pl-10 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                className="w-full border border-red-800/70 bg-[#0b0e16] py-3 pr-4 pl-10 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
               />
             </div>
             <button
@@ -274,14 +274,14 @@ export function WarrantyPortalClient({
             <button
               type="button"
               onClick={() => void runLookup("0909888777")}
-              className="cursor-pointer border border-red-900/60 bg-[#12060a] px-2.5 py-1 font-mono text-amber-300 hover:border-amber-400"
+              className="cursor-pointer border border-white/[0.12] bg-[#12060a] px-2.5 py-1 font-mono text-amber-300 hover:border-amber-400"
             >
               SĐT Demo: 0909888777
             </button>
             <button
               type="button"
               onClick={() => void runLookup("YKC-DEMO-01")}
-              className="cursor-pointer border border-red-900/60 bg-[#12060a] px-2.5 py-1 font-mono text-zinc-200 hover:border-red-400"
+              className="cursor-pointer border border-white/[0.12] bg-[#12060a] px-2.5 py-1 font-mono text-zinc-200 hover:border-red-400"
             >
               Đơn: YKC-DEMO-01
             </button>
@@ -320,7 +320,7 @@ export function WarrantyPortalClient({
         {/* Inline Claim Filing Modal/Drawer */}
         {claimTarget && (
           <section className="yokocho-panel chamfer-md mt-6 border border-amber-500/75 bg-[#0e0509] p-6 text-xs">
-            <div className="flex items-start justify-between gap-3 border-b border-red-900/45 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-white/[0.09] pb-4">
               <div>
                 <p className="font-mono text-[10px] font-bold tracking-widest text-amber-300 uppercase">
                   NEW WARRANTY CLAIM // Gửi Yêu Cầu Bảo Hành 1-Đổi-1
@@ -336,7 +336,7 @@ export function WarrantyPortalClient({
                 type="button"
                 onClick={() => setClaimTarget(null)}
                 aria-label="Đóng biểu mẫu bảo hành"
-                className="cursor-pointer border border-red-800/60 p-1.5 text-zinc-400 hover:text-white"
+                className="cursor-pointer border border-white/[0.12] p-1.5 text-zinc-400 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -354,7 +354,7 @@ export function WarrantyPortalClient({
                       className={`chamfer-sm cursor-pointer border p-3 text-left transition ${
                         issueType === opt.id
                           ? "border-amber-400 bg-amber-950/40 text-white"
-                          : "border-red-900/50 bg-[#080305] text-zinc-300 hover:border-red-500"
+                          : "border-white/[0.1] bg-[#0b0e16] text-zinc-300 hover:border-red-500"
                       }`}
                     >
                       <p className="font-bold text-white">{opt.label}</p>
@@ -374,7 +374,7 @@ export function WarrantyPortalClient({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="VD: Đèn bên phụ bị hấp hơi nhẹ sau khi đi mưa lớn, hoặc muốn canh hạ góc Cos..."
-                    className="w-full border border-red-900/60 bg-[#080305] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
+                    className="w-full border border-white/[0.12] bg-[#0b0e16] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-[#ff2e43] focus:outline-none"
                   />
                 </div>
               </div>
@@ -387,7 +387,7 @@ export function WarrantyPortalClient({
                   <select
                     value={preferredBranch}
                     onChange={(e) => setPreferredBranch(e.target.value as GarageBranchId)}
-                    className="w-full border border-red-900/60 bg-[#080305] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
+                    className="w-full border border-white/[0.12] bg-[#0b0e16] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
                   >
                     {BRANCH_OPTIONS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -412,7 +412,7 @@ export function WarrantyPortalClient({
                     />
                   </label>
                   {photoDataUrl && (
-                    <div className="mt-2 flex items-center gap-2 border border-red-900/50 bg-black/60 p-2">
+                    <div className="mt-2 flex items-center gap-2 border border-white/[0.1] bg-black/60 p-2">
                       <Image
                         src={photoDataUrl}
                         alt="Ảnh hiện trạng bảo hành"
@@ -482,9 +482,9 @@ export function WarrantyPortalClient({
                     {result.orders.map(({ order, items }) => (
                       <div
                         key={order.orderCode}
-                        className="yokocho-panel chamfer-md border border-red-900/55 p-5 text-xs"
+                        className="yokocho-panel chamfer-md border border-white/[0.1] p-5 text-xs"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-red-900/40 pb-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.09] pb-3.5">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-mono text-sm font-bold text-amber-300">
@@ -518,7 +518,7 @@ export function WarrantyPortalClient({
                           {items.map((item, idx) => (
                             <div
                               key={`${order.orderCode}-${item.productId}-${idx}`}
-                              className="flex flex-col justify-between gap-4 border border-red-900/40 bg-[#090407] p-4 sm:flex-row sm:items-center"
+                              className="flex flex-col justify-between gap-4 border border-white/[0.09] bg-[#0b0e16] p-4 sm:flex-row sm:items-center"
                             >
                               <div className="min-w-0 flex-1 space-y-1.5">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -599,9 +599,9 @@ export function WarrantyPortalClient({
                       return (
                         <div
                           key={claim.claimCode}
-                          className="yokocho-panel chamfer-md space-y-3 border border-red-900/55 p-5 text-xs"
+                          className="yokocho-panel chamfer-md space-y-3 border border-white/[0.1] p-5 text-xs"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-900/40 pb-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.09] pb-3">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-mono text-sm font-bold text-amber-300">
                                 {claim.claimCode}
@@ -622,7 +622,7 @@ export function WarrantyPortalClient({
 
                           <div className="flex flex-col gap-4 sm:flex-row">
                             {claim.photoUrl && (
-                              <div className="relative h-24 w-36 shrink-0 overflow-hidden border border-red-800/60 bg-black">
+                              <div className="relative h-24 w-36 shrink-0 overflow-hidden border border-white/[0.12] bg-black">
                                 <Image
                                   src={claim.photoUrl}
                                   alt="Ảnh hiện trạng bảo hành"

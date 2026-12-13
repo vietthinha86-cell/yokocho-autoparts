@@ -366,12 +366,12 @@ export function NightBuilderClient({
   return (
     <div className="kumiko-grid min-h-screen pb-20">
       {/* Top Configurator Bar */}
-      <header className="sticky top-0 z-40 border-b border-red-800/50 bg-[#070306]/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#070306]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="chamfer-sm inline-flex items-center gap-1.5 border border-red-900/60 bg-[#14070b] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-red-500"
+              className="chamfer-sm inline-flex items-center gap-1.5 border border-white/[0.12] bg-[#12141c] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-red-500"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-amber-300" />
               <span>Storefront</span>
@@ -394,7 +394,7 @@ export function NightBuilderClient({
                 setSharedResult(null);
                 showToast("Đã làm trống cả 4 khe lắp đặt.");
               }}
-              className="chamfer-sm inline-flex cursor-pointer items-center gap-1 border border-zinc-700 bg-[#12070b] px-3 py-1.5 font-semibold text-zinc-300 hover:border-red-500 hover:text-white"
+              className="chamfer-sm inline-flex cursor-pointer items-center gap-1 border border-zinc-700 bg-[#12141c] px-3 py-1.5 font-semibold text-zinc-300 hover:border-red-500 hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Đặt Lại</span>
@@ -439,10 +439,10 @@ export function NightBuilderClient({
         )}
 
         {/* Top Optical Lab Blueprint Stage + Telemetry */}
-        <section className="yokocho-panel chamfer-md relative overflow-hidden border border-red-800/60 bg-[#060205] p-5 sm:p-6">
+        <section className="yokocho-panel chamfer-md relative overflow-hidden border border-white/[0.12] bg-[#060205] p-5 sm:p-6">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
             {/* Interactive Top-Down JDM Car Optical Blueprint (7 cols) */}
-            <div className="relative overflow-hidden border border-red-900/50 bg-[radial-gradient(ellipse_at_center,#17070c_0%,#050204_75%)] p-4 lg:col-span-7">
+            <div className="relative overflow-hidden border border-white/[0.1] bg-[radial-gradient(ellipse_at_center,#17070c_0%,#050204_75%)] p-4 lg:col-span-7">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-zinc-400">
                 <span className="inline-flex items-center gap-1.5 text-amber-300">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff2e43]" />
@@ -630,7 +630,7 @@ export function NightBuilderClient({
               </svg>
 
               {/* Quick Legend */}
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-red-950/70 pt-2.5 font-mono text-[10px] text-zinc-400">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-2.5 font-mono text-[10px] text-zinc-400">
                 <span>01 Pha Bi-LED: {hasHeadlight ? slots.headlight?.selectedKelvin ?? "ON" : "Trống"}</span>
                 <span>02 Bi-Gầm: {hasFog ? slots.fog?.selectedKelvin ?? "ON" : "Trống"}</span>
                 <span>03 Hậu/Còi: {hasRear ? "Đã chọn" : "Trống"}</span>
@@ -642,7 +642,7 @@ export function NightBuilderClient({
             <div className="space-y-4 lg:col-span-5">
               {/* Telemetry Meters */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="border border-red-900/50 bg-[#0d0509] p-3">
+                <div className="border border-white/[0.1] bg-[#0d0509] p-3">
                   <div className="flex items-center justify-between font-mono text-[10px] text-zinc-400">
                     <span>QUANG THÔNG</span>
                     <Sparkles className="h-3.5 w-3.5 text-amber-300" />
@@ -653,7 +653,7 @@ export function NightBuilderClient({
                   </p>
                 </div>
 
-                <div className="border border-red-900/50 bg-[#0d0509] p-3">
+                <div className="border border-white/[0.1] bg-[#0d0509] p-3">
                   <div className="flex items-center justify-between font-mono text-[10px] text-zinc-400">
                     <span>TẢI ĐIỆN 12V</span>
                     <Zap className="h-3.5 w-3.5 text-[#ff4d5e]" />
@@ -702,7 +702,7 @@ export function NightBuilderClient({
               </div>
 
               {/* Vehicle Form */}
-              <div className="space-y-2.5 border border-red-900/45 bg-[#0d0509] p-3.5 text-xs">
+              <div className="space-y-2.5 border border-white/[0.09] bg-[#0d0509] p-3.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#ff4d5e] uppercase">
                     <CarFront className="h-3.5 w-3.5" />
@@ -739,7 +739,7 @@ export function NightBuilderClient({
                     value={vehicleMake}
                     onChange={(e) => setVehicleMake(e.target.value)}
                     aria-label="Chọn hãng xe"
-                    className="border border-red-900/60 bg-[#050204] px-2.5 py-2 text-white focus:border-red-500 focus:outline-none"
+                    className="border border-white/[0.12] bg-[#050204] px-2.5 py-2 text-white focus:border-red-500 focus:outline-none"
                   >
                     {fitments.map((f) => (
                       <option key={f.make} value={f.make}>
@@ -751,13 +751,13 @@ export function NightBuilderClient({
                     value={vehicleModel}
                     onChange={(e) => setVehicleModel(e.target.value)}
                     placeholder="Dòng xe"
-                    className="border border-red-900/60 bg-[#050204] px-2.5 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="border border-white/[0.12] bg-[#050204] px-2.5 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
                   />
                   <input
                     value={vehicleYear}
                     onChange={(e) => setVehicleYear(e.target.value)}
                     placeholder="Đời xe"
-                    className="border border-red-900/60 bg-[#050204] px-2.5 py-2 font-mono text-white focus:border-red-500 focus:outline-none"
+                    className="border border-white/[0.12] bg-[#050204] px-2.5 py-2 font-mono text-white focus:border-red-500 focus:outline-none"
                   />
                 </div>
 
@@ -775,7 +775,7 @@ export function NightBuilderClient({
                         className={`chamfer-sm cursor-pointer border px-2.5 py-1.5 text-left transition ${
                           drivingStyle === st.id
                             ? "border-amber-400 bg-amber-950/45 text-white"
-                            : "border-red-900/50 bg-[#090407] text-zinc-300 hover:border-red-500"
+                            : "border-white/[0.1] bg-[#0b0e16] text-zinc-300 hover:border-red-500"
                         }`}
                       >
                         <span className="block text-[11px] font-bold">{st.label}</span>
@@ -806,7 +806,7 @@ export function NightBuilderClient({
                     className={`chamfer-sm cursor-pointer border p-3 text-left transition ${
                       isActive
                         ? "border-red-400 bg-gradient-to-b from-red-950/85 to-[#14070b] text-white shadow-[0_0_20px_rgba(225,29,46,0.35)]"
-                        : "border-red-900/50 bg-[#0d0509] text-zinc-300 hover:border-red-500"
+                        : "border-white/[0.1] bg-[#0d0509] text-zinc-300 hover:border-red-500"
                     }`}
                   >
                     <div className="flex items-center justify-between font-mono text-[10px]">
@@ -839,9 +839,9 @@ export function NightBuilderClient({
               return (
                 <div
                   key={def.key}
-                  className="yokocho-panel chamfer-md border border-red-900/55 p-5"
+                  className="yokocho-panel chamfer-md border border-white/[0.1] p-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-red-900/40 pb-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/[0.09] pb-4">
                     <div>
                       <p className="font-mono text-[11px] font-bold text-[#ff4d5e] uppercase">
                         KHE {def.code} · <span className="font-jp">{def.jpLabel}</span>
@@ -875,10 +875,10 @@ export function NightBuilderClient({
                           className={`flex flex-col gap-4 border p-4 transition sm:flex-row sm:items-center ${
                             isPicked
                               ? "border-red-400 bg-gradient-to-r from-red-950/45 to-[#12060a] shadow-[0_0_24px_rgba(225,29,46,0.28)]"
-                              : "border-red-900/45 bg-[#0a0407] hover:border-red-600/70"
+                              : "border-white/[0.09] bg-[#0a0407] hover:border-red-600/70"
                           }`}
                         >
-                          <div className="relative h-24 w-full shrink-0 overflow-hidden border border-red-800/45 bg-black sm:w-32">
+                          <div className="relative h-24 w-full shrink-0 overflow-hidden border border-white/[0.1] bg-black sm:w-32">
                             <Image
                               src={part.image}
                               alt={part.nameVi}
@@ -933,7 +933,7 @@ export function NightBuilderClient({
                                     className={`cursor-pointer border px-2 py-0.5 font-mono text-[10px] font-bold transition ${
                                       (slotSelection.selectedKelvin ?? part.specs.kelvin?.[0]) === k
                                         ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                                        : "border-red-900/50 bg-black/60 text-zinc-300 hover:border-amber-400"
+                                        : "border-white/[0.1] bg-black/60 text-zinc-300 hover:border-amber-400"
                                     }`}
                                   >
                                     {k}
@@ -979,8 +979,8 @@ export function NightBuilderClient({
 
           {/* Right: Sticky Build Summary, Pricing & Share Actions */}
           <aside className="lg:col-span-5">
-            <div className="yokocho-panel chamfer-md sticky top-20 space-y-4 border border-red-800/65 p-5 text-xs">
-              <div className="flex items-center justify-between border-b border-red-900/45 pb-3">
+            <div className="yokocho-panel chamfer-md sticky top-20 space-y-4 border border-white/[0.12] p-5 text-xs">
+              <div className="flex items-center justify-between border-b border-white/[0.09] pb-3">
                 <div>
                   <p className="font-mono text-[10px] font-bold tracking-widest text-[#ff4d5e] uppercase">
                     BUILD MANIFEST // Bảng Tổng Hợp Cấu Hình
@@ -1013,12 +1013,12 @@ export function NightBuilderClient({
                 value={buildTitle}
                 onChange={(e) => setBuildTitle(e.target.value)}
                 placeholder="Đặt tên cho bản độ của bạn (VD: Civic Phố Đêm 6000K)..."
-                className="w-full border border-red-900/55 bg-[#090407] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                className="w-full border border-white/[0.1] bg-[#0b0e16] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
               />
 
               {/* Equipped Slots Breakdown */}
               {evaluation.equipped.length === 0 ? (
-                <div className="border border-dashed border-red-900/60 bg-[#090407] p-6 text-center text-zinc-400">
+                <div className="border border-dashed border-white/[0.12] bg-[#0b0e16] p-6 text-center text-zinc-400">
                   Chưa có phụ tùng nào. Bấm <strong>Gắn Vào Xe</strong> hoặc chọn 1 gu chạy đêm ở trên!
                 </div>
               ) : (
@@ -1026,7 +1026,7 @@ export function NightBuilderClient({
                   {evaluation.equipped.map((item) => (
                     <div
                       key={item.slot}
-                      className="flex items-center justify-between gap-2 border border-red-900/40 bg-[#090407] px-3 py-2.5"
+                      className="flex items-center justify-between gap-2 border border-white/[0.09] bg-[#0b0e16] px-3 py-2.5"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-white">{item.product.nameVi}</p>
@@ -1054,7 +1054,7 @@ export function NightBuilderClient({
               )}
 
               {/* Electrical & Installation Perks */}
-              <div className="space-y-1.5 border border-red-900/40 bg-[#100509] p-3 font-mono text-[11px]">
+              <div className="space-y-1.5 border border-white/[0.09] bg-[#100509] p-3 font-mono text-[11px]">
                 <div className="flex items-center justify-between text-zinc-300">
                   <span className="inline-flex items-center gap-1.5">
                     <Gauge className="h-3.5 w-3.5 text-amber-300" />
@@ -1072,7 +1072,7 @@ export function NightBuilderClient({
               </div>
 
               {/* Totals */}
-              <div className="space-y-1.5 border-t border-red-900/45 pt-3">
+              <div className="space-y-1.5 border-t border-white/[0.09] pt-3">
                 <div className="flex justify-between text-zinc-300">
                   <span>Tạm tính ({evaluation.equippedCount} món)</span>
                   <span className="font-mono">{formatVnd(evaluation.subtotalVnd)}</span>
@@ -1085,7 +1085,7 @@ export function NightBuilderClient({
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-red-900/40 pt-2 text-base font-bold text-white">
+                <div className="flex justify-between border-t border-white/[0.09] pt-2 text-base font-bold text-white">
                   <span>Tổng ước tính</span>
                   <span className="font-mono text-[#ff4d5e]">
                     {formatVnd(evaluation.totalVnd)}
@@ -1158,7 +1158,7 @@ export function NightBuilderClient({
         </section>
 
         {/* Community Shared Builds Showcase */}
-        <section className="mt-14 border-t border-red-900/45 pt-10">
+        <section className="mt-14 border-t border-white/[0.09] pt-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-[#ff4d5e] uppercase">
@@ -1174,7 +1174,7 @@ export function NightBuilderClient({
             {communityBuilds.slice(0, 6).map((b) => (
               <div
                 key={b.shareCode}
-                className="yokocho-panel chamfer-sm flex flex-col justify-between gap-4 border border-red-900/50 p-4 text-xs"
+                className="yokocho-panel chamfer-sm flex flex-col justify-between gap-4 border border-white/[0.1] p-4 text-xs"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between font-mono text-[10px]">
@@ -1192,7 +1192,7 @@ export function NightBuilderClient({
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-red-900/40 pt-3">
+                <div className="flex items-center justify-between border-t border-white/[0.09] pt-3">
                   <div>
                     <p className="font-mono text-sm font-bold text-[#ff4d5e]">
                       {formatVnd(b.totalVnd)}

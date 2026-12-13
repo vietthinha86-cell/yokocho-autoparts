@@ -215,7 +215,7 @@ export function CustomerReviewsSection({
           onSubmit={handleSubmit}
           className="yokocho-panel chamfer-md mb-8 grid gap-4 border border-red-600/55 p-5 text-xs sm:grid-cols-2 lg:p-6"
         >
-          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-b border-red-900/45 pb-3">
+          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.09] pb-3">
             <div>
               <h3 className="font-display text-base font-bold text-white">
                 Chia Sẻ Ảnh Xe Sau Khi Lên Đèn
@@ -237,7 +237,7 @@ export function CustomerReviewsSection({
                 value={selectedProductId}
                 onChange={(e) => setSelectedProductId(e.target.value)}
                 required
-                className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
+                className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white focus:border-red-500 focus:outline-none"
               >
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -255,7 +255,7 @@ export function CustomerReviewsSection({
               onChange={(e) => setDraftCustomerName(e.target.value)}
               placeholder="VD: Minh Quân"
               required
-              className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
             />
           </div>
 
@@ -266,7 +266,7 @@ export function CustomerReviewsSection({
               onChange={(e) => setDraftVehicleInfo(e.target.value)}
               placeholder="VD: Honda City RS 2022"
               required
-              className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
             />
           </div>
 
@@ -278,7 +278,7 @@ export function CustomerReviewsSection({
               value={effectiveOrderCode}
               onChange={(e) => setDraftOrderCode(e.target.value)}
               placeholder="VD: YKC-8421-X9A2"
-              className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 font-mono text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 font-mono text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
             />
           </div>
 
@@ -292,7 +292,7 @@ export function CustomerReviewsSection({
                   onClick={() => setBeamMode(opt.value)}
                   className={`cursor-pointer border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition ${beamMode === opt.value
                     ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                    : "border-red-900/50 bg-[#0d0508] text-zinc-400 hover:border-red-500"
+                    : "border-white/[0.1] bg-[#0d0508] text-zinc-400 hover:border-red-500"
                     }`}
                 >
                   {opt.label}
@@ -334,7 +334,7 @@ export function CustomerReviewsSection({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="VD: Cắt Z-Step sắc nét, đi mưa yên tâm hẳn"
-              className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
             />
           </div>
 
@@ -349,11 +349,11 @@ export function CustomerReviewsSection({
               required
               minLength={8}
               placeholder="Chia sẻ độ sáng ban đêm, khả năng bám đường khi mưa, giắc cắm hoặc góc cắt chống chói..."
-              className="w-full border border-red-900/60 bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full border border-white/[0.12] bg-[#050204] px-3 py-2 text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
             />
           </div>
 
-          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-4 border border-red-900/40 bg-[#080305] p-3">
+          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-4 border border-white/[0.09] bg-[#0b0e16] p-3">
             <div className="flex items-center gap-3">
               <input
                 ref={fileInputRef}
@@ -441,7 +441,7 @@ export function CustomerReviewsSection({
                     <button
                       type="button"
                       onClick={() => setLightboxReview(review)}
-                      className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden border-b border-red-900/45 bg-black text-left"
+                      className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden border-b border-white/[0.09] bg-black text-left"
                     >
                       <Image
                         src={review.photoUrl}
@@ -485,7 +485,7 @@ export function CustomerReviewsSection({
                       </p>
                     </div>
 
-                    <div className="mt-4 space-y-2 border-t border-red-900/40 pt-3">
+                    <div className="mt-4 space-y-2 border-t border-white/[0.09] pt-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-zinc-100">{review.customerName}</span>
                         <span className="font-mono text-[10px] text-zinc-500">

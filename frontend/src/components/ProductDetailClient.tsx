@@ -98,7 +98,7 @@ export function ProductDetailClient({
   return (
     <div className="kumiko-grid min-h-screen">
       {/* Sticky header synced to home anchors */}
-      <header className="sticky top-0 z-40 border-b border-red-800/45 bg-[#060305]/92 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#07080c]/92 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" className="group flex items-center gap-3">
             <div className="relative flex h-10 w-10 items-center justify-center rounded-sm border border-[#ff2e43]/70 bg-gradient-to-b from-[#e11d2e] to-[#7f0a17] shadow-[0_0_24px_rgba(225,29,46,0.65)]">
@@ -157,7 +157,7 @@ export function ProductDetailClient({
             ) : (
               <Link
                 href={`/dang-nhap?next=${encodeURIComponent(`/san-pham/${product.slug}`)}`}
-                className="chamfer-sm inline-flex items-center gap-1.5 border border-red-900/60 bg-[#14070b] px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-red-400 hover:text-white"
+                className="chamfer-sm inline-flex items-center gap-1.5 border border-white/[0.12] bg-[#12141c] px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-red-400 hover:text-white"
               >
                 <User className="h-3.5 w-3.5 text-[#ff4d5e]" />
                 <span className="hidden sm:inline">Đăng Nhập</span>
@@ -180,7 +180,7 @@ export function ProductDetailClient({
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-red-900/40 pb-4 text-xs">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.09] pb-4 text-xs">
           <div className="flex items-center gap-2 text-zinc-400">
             <Link
               href="/#catalog"
@@ -229,14 +229,14 @@ export function ProductDetailClient({
 
             {/* Service Commitments */}
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-              <div className="border border-red-900/45 bg-[#0d0508] p-3">
+              <div className="border border-white/[0.09] bg-[#0d0508] p-3">
                 <p className="flex items-center gap-1.5 font-bold text-emerald-300">
                   <ShieldCheck className="h-4 w-4" />
                   <span>BH {product.specs.warrantyMonths} tháng</span>
                 </p>
                 <p className="mt-1 text-[11px] text-zinc-400">Lỗi 1 đổi 1 điện tử toàn quốc.</p>
               </div>
-              <div className="border border-red-900/45 bg-[#0d0508] p-3">
+              <div className="border border-white/[0.09] bg-[#0d0508] p-3">
                 <p className="flex items-center gap-1.5 font-bold text-amber-300">
                   <Wrench className="h-4 w-4" />
                   <span>Kiểm giắc zin</span>
@@ -256,7 +256,7 @@ export function ProductDetailClient({
                 {product.nameVi}
               </h1>
 
-              <div className="mt-4 flex flex-wrap items-baseline gap-3 border-b border-red-900/45 pb-5">
+              <div className="mt-4 flex flex-wrap items-baseline gap-3 border-b border-white/[0.09] pb-5">
                 <span className="font-mono text-3xl font-bold text-[#ff4d5e]">
                   {formatVnd(product.priceVnd)}
                 </span>
@@ -285,7 +285,7 @@ export function ProductDetailClient({
               </ul>
 
               {/* Variant & Quantity */}
-              <div className="mt-6 grid gap-4 border-t border-red-900/45 pt-5 sm:grid-cols-2">
+              <div className="mt-6 grid gap-4 border-t border-white/[0.09] pt-5 sm:grid-cols-2">
                 <div>
                   <p className="text-xs font-bold text-zinc-300">Chọn phiên bản / Nhiệt màu:</p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -299,7 +299,7 @@ export function ProductDetailClient({
                           className={`chamfer-sm cursor-pointer border px-3 py-1.5 font-mono text-xs font-semibold transition ${
                             active
                               ? "border-red-400 bg-[#e11d2e] text-white shadow-[0_0_16px_rgba(225,29,46,0.5)]"
-                              : "border-red-900/50 bg-[#140a0e] text-zinc-300 hover:border-red-500"
+                              : "border-white/[0.1] bg-[#140a0e] text-zinc-300 hover:border-red-500"
                           }`}
                         >
                           {k}
@@ -311,7 +311,7 @@ export function ProductDetailClient({
 
                 <div>
                   <p className="text-xs font-bold text-zinc-300">Số lượng (bộ / chiếc):</p>
-                  <div className="mt-2 inline-flex items-center border border-red-900/60 bg-[#0d0508]">
+                  <div className="mt-2 inline-flex items-center border border-white/[0.12] bg-[#0d0508]">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -347,7 +347,7 @@ export function ProductDetailClient({
               </div>
 
               {/* Technical Spec Table */}
-              <div className="mt-7 border border-red-900/45 bg-[#080305] p-4 text-xs">
+              <div className="mt-7 border border-white/[0.09] bg-[#0b0e16] p-4 text-xs">
                 <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.18em] text-red-400 uppercase">
                   <Zap className="h-3.5 w-3.5 text-amber-400" />
                   <span>THÔNG SỐ KỸ THUẬT CHI TIẾT</span>
@@ -400,7 +400,7 @@ export function ProductDetailClient({
               </div>
 
               {/* Simulated Night Rain Beam Preview */}
-              <div className="mt-6 border border-red-800/50 bg-[#080305] p-4">
+              <div className="mt-6 border border-white/[0.1] bg-[#0b0e16] p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
                     <Eye className="h-4 w-4 text-[#ff4d5e]" />
@@ -431,7 +431,7 @@ export function ProductDetailClient({
                     </button>
                   </div>
                 </div>
-                <div className="relative h-44 w-full overflow-hidden border border-red-900/45 bg-black">
+                <div className="relative h-44 w-full overflow-hidden border border-white/[0.09] bg-black">
                   <Image
                     src="/images/alley-beam-stage.jpg"
                     alt="Con hẻm đêm mưa thử tia đèn"
@@ -459,7 +459,7 @@ export function ProductDetailClient({
         </div>
 
         {/* Verified Customer Reviews & Real Car Photos */}
-        <div className="-mx-4 mt-14 border-t border-red-900/45 sm:-mx-6 lg:-mx-8">
+        <div className="-mx-4 mt-14 border-t border-white/[0.09] sm:-mx-6 lg:-mx-8">
           <CustomerReviewsSection
             initialReviews={reviews}
             products={[product]}
@@ -470,7 +470,7 @@ export function ProductDetailClient({
 
         {/* Related Products */}
         {related.length > 0 && (
-          <section className="mt-16 border-t border-red-900/45 pt-10">
+          <section className="mt-16 border-t border-white/[0.09] pt-10">
             <div className="mb-6 flex items-end justify-between">
               <div>
                 <p className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#ff4d5e] uppercase">

@@ -20,7 +20,6 @@ import type { TechnicalGuide } from "@/data/guides";
 import { formatVnd } from "@/lib/api";
 import { addProductsToStoredCart, usePersistentCart } from "@/lib/cartStorage";
 import type { AutoPartProduct } from "@/types/autoparts";
-import { ChochinLantern } from "./ChochinLantern";
 import { Footer } from "./Footer";
 
 interface GuideArticleClientProps {
@@ -72,8 +71,8 @@ export function GuideArticleClient({
   }
 
   return (
-    <div className="kumiko-grid min-h-screen bg-[#060406] text-[#f3ede8]">
-      <header className="sticky top-0 z-40 border-b border-red-800/45 bg-[#060305]/92 backdrop-blur-xl">
+    <div className="kumiko-grid min-h-screen bg-[#07080c] text-[#f3ede8]">
+      <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#07080c]/92 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/cam-nang" className="group flex items-center gap-2.5 text-xs font-semibold text-zinc-200 hover:text-white">
             <ArrowLeft className="h-4 w-4 text-[#ff4d5e]" />
@@ -81,7 +80,12 @@ export function GuideArticleClient({
           </Link>
 
           <Link href="/" className="hidden items-center gap-2 sm:flex">
-            <ChochinLantern kanji="灯" size="sm" sway={false} />
+            <span
+              aria-hidden="true"
+              className="font-jp flex h-7 w-7 items-center justify-center rounded-md bg-[#e11d2e] text-xs font-black text-white"
+            >
+              赤
+            </span>
             <span className="font-display text-sm font-bold tracking-[0.14em] text-white">
               AKARI YOKOCHO
             </span>
@@ -143,7 +147,7 @@ export function GuideArticleClient({
           </p>
 
           {/* Hero Image */}
-          <div className="chamfer-md relative mt-6 h-64 overflow-hidden border border-red-900/60 sm:h-96">
+          <div className="chamfer-md relative mt-6 h-64 overflow-hidden border border-white/[0.12] sm:h-96">
             <Image
               src={guide.heroImage}
               alt={guide.title}
@@ -185,7 +189,7 @@ export function GuideArticleClient({
                 ))}
 
                 {section.bullets && (
-                  <ul className="space-y-2.5 rounded-sm border border-red-950/70 bg-[#0d060a]/80 p-4 sm:p-5">
+                  <ul className="space-y-2.5 rounded-sm border border-white/[0.08] bg-[#12141c]/80 p-4 sm:p-5">
                     {section.bullets.map((bullet) => (
                       <li key={bullet} className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-200">
                         <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-[#ff4d5e]" />
@@ -196,10 +200,10 @@ export function GuideArticleClient({
                 )}
 
                 {section.table && (
-                  <div className="overflow-x-auto border border-red-900/50 bg-[#0a0508]">
+                  <div className="overflow-x-auto border border-white/[0.1] bg-[#0b0e16]">
                     <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
                       <thead>
-                        <tr className="border-b border-red-900/60 bg-red-950/35 text-amber-200">
+                        <tr className="border-b border-white/[0.12] bg-red-950/35 text-amber-200">
                           {section.table.headers.map((header) => (
                             <th key={header} className="px-4 py-3 font-semibold">
                               {header}
@@ -207,7 +211,7 @@ export function GuideArticleClient({
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-red-950/60 text-zinc-300">
+                      <tbody className="divide-y divide-white/[0.08] text-zinc-300">
                         {section.table.rows.map((row, idx) => (
                           <tr key={idx} className="hover:bg-red-950/15">
                             {row.map((cell, cIdx) => (
@@ -237,8 +241,8 @@ export function GuideArticleClient({
 
           {/* Shoppable Embedded Product Recommendations */}
           {recommendedProducts.length > 0 && (
-            <section className="chamfer-md mt-12 border border-red-700/55 bg-gradient-to-b from-[#16070c] to-[#0a0508] p-6">
-              <div className="flex flex-col justify-between gap-3 border-b border-red-900/50 pb-4 sm:flex-row sm:items-end">
+            <section className="chamfer-md mt-12 border border-red-700/55 bg-gradient-to-b from-[#141824] to-[#0b0e16] p-6">
+              <div className="flex flex-col justify-between gap-3 border-b border-white/[0.1] pb-4 sm:flex-row sm:items-end">
                 <div>
                   <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-[#ff4d5e] uppercase">
                     PHỤ TÙNG ĐƯỢC NHẮC ĐẾN TRONG BÀI · 推奨パーツ
@@ -262,7 +266,7 @@ export function GuideArticleClient({
                   return (
                     <div
                       key={product.id}
-                      className="chamfer-sm flex flex-col overflow-hidden border border-red-900/50 bg-[#0d060a]"
+                      className="chamfer-sm flex flex-col overflow-hidden border border-white/[0.1] bg-[#12141c]"
                     >
                       <Link
                         href={`/san-pham/${product.slug}`}
@@ -317,7 +321,7 @@ export function GuideArticleClient({
                             </button>
                             <Link
                               href={`/san-pham/${product.slug}`}
-                              className="chamfer-sm border border-red-900/60 px-2.5 py-2 text-xs font-semibold text-zinc-300 hover:border-red-400 hover:text-white"
+                              className="chamfer-sm border border-white/[0.12] px-2.5 py-2 text-xs font-semibold text-zinc-300 hover:border-red-400 hover:text-white"
                             >
                               Xem
                             </Link>
@@ -342,7 +346,7 @@ export function GuideArticleClient({
                 {guide.faq.map((item) => (
                   <div
                     key={item.question}
-                    className="chamfer-sm border border-red-900/45 bg-[#0d060a] p-4 sm:p-5"
+                    className="chamfer-sm border border-white/[0.09] bg-[#12141c] p-4 sm:p-5"
                   >
                     <h3 className="text-sm font-bold text-amber-200">{item.question}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">{item.answer}</p>
@@ -354,7 +358,7 @@ export function GuideArticleClient({
 
           {/* Related Guides */}
           {relatedGuides.length > 0 && (
-            <section className="mt-12 border-t border-red-900/45 pt-8">
+            <section className="mt-12 border-t border-white/[0.09] pt-8">
               <h2 className="font-display text-lg font-bold text-white">
                 Bài Viết Kỹ Thuật Liên Quan
               </h2>
@@ -363,7 +367,7 @@ export function GuideArticleClient({
                   <Link
                     key={rel.slug}
                     href={`/cam-nang/${rel.slug}`}
-                    className="chamfer-sm group border border-red-900/45 bg-[#0d060a] p-4 transition hover:border-[#ff4d5e]/70"
+                    className="chamfer-sm group border border-white/[0.09] bg-[#12141c] p-4 transition hover:border-[#ff4d5e]/70"
                   >
                     <p className="font-mono text-[10px] font-bold text-[#ff4d5e] uppercase">
                       {rel.categoryLabel}

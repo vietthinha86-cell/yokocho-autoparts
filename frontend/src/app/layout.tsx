@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono, Lexend, Noto_Sans_JP } from "next/font/google";
+import { CommandPalette } from "@/components/CommandPalette";
 import { YokochoAmbientDock } from "@/components/YokochoAmbientDock";
 import "./globals.css";
 
@@ -106,6 +107,7 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased selection:bg-[#e11d2e] selection:text-white">
         {children}
+        <CommandPalette />
         <YokochoAmbientDock />
       </body>
     </html>
