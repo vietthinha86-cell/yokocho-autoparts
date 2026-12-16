@@ -27,6 +27,7 @@ import { CartDrawer } from "./CartDrawer";
 import { CompareModal } from "./CompareModal";
 import { CustomerReviewsSection } from "./CustomerReviewsSection";
 import { FitmentBar } from "./FitmentBar";
+import { FlagshipSpotlight } from "./FlagshipSpotlight";
 import { Footer } from "./Footer";
 import { GarageBookingSection } from "./GarageBookingSection";
 import { HeroAlley } from "./HeroAlley";
@@ -34,6 +35,7 @@ import { AkariAiDrawer } from "./AkariAiDrawer";
 import { matchesSmartProductQuery } from "@/lib/smartSearch";
 import type { RainBeamColorMode } from "./MidnightRainCanvas";
 import { Navbar } from "./Navbar";
+import { OpticalHeritageMarquee } from "./OpticalHeritageMarquee";
 import { OrderLookup } from "./OrderLookup";
 import { ProductCard } from "./ProductCard";
 import { ProductModal } from "./ProductModal";
@@ -230,6 +232,18 @@ export function StorefrontClient({
           onOpenAi={() => setAiOpen(true)}
         />
 
+        <div className="mt-10">
+          <OpticalHeritageMarquee />
+        </div>
+
+        {initialProducts[0] && (
+          <FlagshipSpotlight
+            product={initialProducts[0]}
+            onSelect={(p) => setActiveProduct(p)}
+            onQuickAdd={(p) => addToCart(p)}
+          />
+        )}
+
         {/* Product Catalog Section */}
         <section id="catalog" className="relative mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8">
           <ScrollRevealStage variant="rise">
@@ -404,10 +418,18 @@ export function StorefrontClient({
           onAddCombo={handleAddCombo}
         />
 
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="luminous-divider" />
+        </div>
+
         <GarageBookingSection
           key={bookingOrderCode ?? "booking-default"}
           prefillOrderCode={bookingOrderCode}
         />
+
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="luminous-divider" />
+        </div>
 
         <CustomerReviewsSection
           initialReviews={initialReviews}

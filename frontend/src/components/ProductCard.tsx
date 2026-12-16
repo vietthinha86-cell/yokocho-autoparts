@@ -1,11 +1,21 @@
 "use client";
 
-import { GitCompareArrows, Heart, Plus } from "lucide-react";
+import { Eye, GitCompareArrows, Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import { formatVnd } from "@/lib/api";
 import type { AutoPartProduct } from "@/types/autoparts";
 import { AnimatedProductVisual } from "./AnimatedProductVisual";
 import { TechGlassCard } from "./TechGlassCard";
+
+function getKelvinDotColor(kelvinLabel: string): string {
+  const k = kelvinLabel.toLowerCase();
+  if (k.includes("3000") || k.includes("amber")) return "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]";
+  if (k.includes("4300")) return "bg-amber-100 shadow-[0_0_8px_rgba(254,243,199,0.75)]";
+  if (k.includes("5500")) return "bg-sky-100 shadow-[0_0_8px_rgba(224,242,254,0.75)]";
+  if (k.includes("6000")) return "bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.85)]";
+  if (k.includes("crimson") || k.includes("red") || k.includes("630")) return "bg-[#f43f5e] shadow-[0_0_8px_rgba(244,63,94,0.85)]";
+  return "bg-indigo-300 shadow-[0_0_8px_rgba(165,180,252,0.7)]";
+}
 
 interface ProductCardProps {
   product: AutoPartProduct;
@@ -107,6 +117,27 @@ export function ProductCard({
               <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-white" : ""}`} />
             </button>
           )}
+        </div>
+
+        {/* Subtle glass Quick-View pill sliding up on hover */}
+        <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-10 flex items-center justify-between">
+          {product.specs.kelvin && product.specs.kelvin.length > 0 ? (
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 backdrop-blur-xl">
+              {product.specs.kelvin.slice(0, 3).map((k) => (
+                <span key={k} className="inline-flex items-center gap-1 font-mono text-[9px] text-slate-200">
+                  <span className={`h-2 w-2 rounded-full ${getKelvinDotColor(k)}`} />
+                  <span>{k.replace("Crimson 630nm", "630nm").replace("Amber Turn", "Amber").replace("Crimson Red", "Red").replace("Amber 3000K", "3000K")}</span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
+
+          <span className="inline-flex translate-y-2 items-center gap-1 rounded-full border border-white/20 bg-black/80 px-2.5 py-1 font-mono text-[10px] font-medium text-white opacity-0 backdrop-blur-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <Eye className="h-3 w-3 text-sky-300" />
+            Xem nhanh
+          </span>
         </div>
 
         {/* Crisp 2px Racing Crimson accent line on hover */}

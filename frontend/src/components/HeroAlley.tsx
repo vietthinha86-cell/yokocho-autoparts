@@ -123,7 +123,7 @@ export function HeroAlley() {
         <div className="absolute inset-0 z-[3] bg-gradient-to-t from-[#07080c] via-transparent to-[#07080c]/38" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-16 sm:px-6 lg:px-8 lg:pt-28 lg:pb-24">
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 backdrop-blur-xl">
@@ -133,8 +133,8 @@ export function HeroAlley() {
               </span>
             </div>
 
-            <h1 className="font-display text-3xl leading-[1.1] font-bold tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.4rem]">
-              Quang học &amp; Phụ tùng
+            <h1 className="font-display text-3xl leading-[1.08] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[3.6rem]">
+              <span className="text-titanium block">Quang học &amp; Phụ tùng</span>
               <span className="mt-1 block text-slate-200">
                 ô tô chuẩn Nhật<span className="text-[#e11d2e]">.</span>
               </span>

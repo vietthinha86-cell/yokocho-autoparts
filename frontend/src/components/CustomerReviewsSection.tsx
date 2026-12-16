@@ -17,6 +17,7 @@ import { submitCustomerReview } from "@/lib/api";
 import { compressImageFileToDataUrl } from "@/lib/imageUtils";
 import { useCustomerSession } from "@/lib/useCustomerSession";
 import { ScrollRevealStage } from "./ScrollRevealStage";
+import { TechGlassCard } from "./TechGlassCard";
 import type {
   AutoPartProduct,
   BeamModeChoice,
@@ -434,9 +435,7 @@ export function CustomerReviewsSection({
                 delayMs={(idx % 4) * 75}
                 className="flex h-full [&>*]:w-full"
               >
-                <article
-                  className="lantern-card chamfer-card flex flex-col overflow-hidden"
-                >
+                <TechGlassCard className="flex flex-col">
                   {review.photoUrl && (
                     <button
                       type="button"
@@ -449,17 +448,17 @@ export function CustomerReviewsSection({
                         fill
                         unoptimized={!review.photoUrl.startsWith("/")}
                         sizes="(max-width: 768px) 100vw, 25vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="photo-razor object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080305] via-transparent to-black/35" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080c] via-transparent to-black/30" />
                       <div className="absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
                         {review.beamMode && (
-                          <span className="border border-amber-400/70 bg-black/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300 uppercase">
+                          <span className="rounded-full border border-amber-400/50 bg-black/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300 uppercase backdrop-blur-md">
                             {review.beamMode}
                           </span>
                         )}
-                        <span className="border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] text-zinc-200">
-                          Phóng to ảnh
+                        <span className="rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 font-mono text-[10px] text-slate-200 backdrop-blur-md">
+                          Phóng to
                         </span>
                       </div>
                     </button>
@@ -507,7 +506,7 @@ export function CustomerReviewsSection({
                       )}
                     </div>
                   </div>
-                </article>
+                </TechGlassCard>
               </ScrollRevealStage>
             );
           })}

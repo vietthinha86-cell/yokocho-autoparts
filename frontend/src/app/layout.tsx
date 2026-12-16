@@ -105,7 +105,7 @@ export default function RootLayout({
       lang="vi"
       className={`${beVietnam.variable} ${lexend.variable} ${notoSansJp.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-sans antialiased selection:bg-[#e11d2e] selection:text-white">
+      <body className="studio-grain font-sans antialiased selection:bg-[#e11d2e] selection:text-white">
         {children}
         <CommandPalette />
         <YokochoAmbientDock />

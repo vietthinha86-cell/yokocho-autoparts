@@ -47,6 +47,60 @@ body {
 
 .kumiko-grid {
   background-color: var(--bg-obsidian);
+  position: relative;
+}
+
+/* Analog darkroom micro-grain eliminating flat digital gradient banding */
+.studio-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Brushed Titanium display headline sheen */
+.text-titanium {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 58%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Luminous faded hairline divider between gallery bands */
+.luminous-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    rgba(225, 29, 46, 0.55) 50%,
+    rgba(255, 255, 255, 0.14) 78%,
+    transparent 100%
+  );
+}
+
+/* Smooth infinite heritage marquee */
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Crisp architectural radii */
@@ -352,6 +406,7 @@ body {
     transition: none !important;
   }
   .tech-beam-frame,
+  .animate-marquee,
   .animate-lantern-sway,
   .animate-road-shimmer,
   .animate-cinematic-dolly-a,
